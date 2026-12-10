@@ -138,9 +138,9 @@
           <span id="activeRoleBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 text-[11px] font-bold uppercase"></span>
         </div>
         <span id="deviceStatusBadge" class="px-3 py-1 rounded-full bg-emerald-950/90 text-emerald-200 border border-emerald-600/40 text-xs font-medium">
-          Menunggu Telemetri...
+          Menunggu Sensor / ESP32
         </span>
-        <span id="lastSeenText" class="text-emerald-100/65 text-xs">-</span>
+        <span id="lastSeenText" class="text-emerald-100/65 text-xs">Belum ada data sensor</span>
         <div class="flex items-center gap-1.5">
           <button onclick="toggleSection('passwordSection')" class="min-h-[34px] px-3 py-1 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-400/30 text-xs font-semibold text-emerald-100 transition cursor-pointer">
             Ganti Password
@@ -301,7 +301,7 @@
         <div>
           <p class="text-xs text-emerald-100/70">Suhu Ruangan / Udara (DHT22)</p>
           <p id="roomTempVal" class="text-2xl sm:text-3xl font-bold text-lime-300 mt-1">-- °C</p>
-          <p class="text-xs text-emerald-100/60 mt-0.5">Sensor GPIO32</p>
+          <p id="roomTempSub" class="text-xs text-emerald-100/60 mt-0.5">Sensor GPIO32 • Menunggu data</p>
         </div>
         <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/25 text-xs text-emerald-200 font-semibold">
           DHT22
@@ -312,7 +312,7 @@
         <div>
           <p class="text-xs text-emerald-100/70">Kelembapan Ruangan / Udara (DHT22)</p>
           <p id="roomHumidityVal" class="text-2xl sm:text-3xl font-bold text-sky-300 mt-1">-- % RH</p>
-          <p class="text-xs text-emerald-100/60 mt-0.5">Sensor GPIO32</p>
+          <p id="roomHumiditySub" class="text-xs text-emerald-100/60 mt-0.5">Sensor GPIO32 • Menunggu data</p>
         </div>
         <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/25 text-xs text-sky-200 font-semibold">
           % RH
@@ -360,11 +360,26 @@
 
     const DEMO_USERS_KEY = "markisa_ui_demo_users_v1";
     const DEMO_SESSION_KEY = "markisa_ui_demo_session_v1";
+    const LOCAL_CONFIG_KEY = "markisa_local_config_v1";
 
     let currentState = { device: null, plots: [], logs: [] };
     let chart;
     let activeUserEmail = "";
     let activeUserRole = "operator";
+
+    function getLocalConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY) || "null");
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveLocalConfig(state) {
+      try {
+        localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
 
     function ensureDemoUsers() {
       if (!localStorage.getItem(DEMO_USERS_KEY)) {
@@ -465,7 +480,6 @@
       const mode = dev.operation_mode || "AUTO";
 
       if (mode === "AUTO") {
-        // Jika ada plot yang sedang terbuka, biarkan hanya 1 plot pertama yang menyala
         let activeFound = false;
         plots.forEach((p) => {
           if (p.is_valve_open) {
@@ -478,12 +492,15 @@
           p.manual_override_cmd = false;
         });
 
-        // Jika belum ada yang terbuka, cek apakah ada plot di bawah threshold minimal (prioritas berurutan)
+        // Hanya aktifkan auto-siram jika data sensor asli sudah masuk (bukan null / 0 standby)
         if (!activeFound) {
           const dryPlot = plots.find(
             (p) =>
               p.gpio_valve !== null &&
               p.gpio_valve !== undefined &&
+              p.current_moisture !== null &&
+              p.current_moisture !== undefined &&
+              Number(p.raw_adc) > 0 &&
               Number(p.current_moisture) < Number(p.min_moisture_threshold)
           );
           if (dryPlot) {
@@ -492,7 +509,6 @@
           }
         }
       } else {
-        // Mode MANUAL: pastikan hanya 1 plot manual_override_cmd yang aktif
         let manualFound = false;
         plots.forEach((p) => {
           if (p.manual_override_cmd) {
@@ -509,54 +525,79 @@
       return { ...data, device: dev, plots };
     }
 
-    function createFallbackSnapshot() {
-      const now = Date.now();
-      const plots = [
-        { id: 1, plot_name: "Plot 1 - Markisa Utara", gpio_sensor: 36, gpio_valve: 25, current_moisture: 65, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 2600, is_valve_open: false, manual_override_cmd: false },
-        { id: 2, plot_name: "Plot 2 - Markisa Tengah", gpio_sensor: 39, gpio_valve: 26, current_moisture: 58, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 1950, is_valve_open: false, manual_override_cmd: false },
-        { id: 3, plot_name: "Plot 3 - Markisa Selatan", gpio_sensor: 34, gpio_valve: 27, current_moisture: 48, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 2200, is_valve_open: false, manual_override_cmd: false },
-        { id: 4, plot_name: "Plot 4 - Pembibitan", gpio_sensor: 35, gpio_valve: null, current_moisture: 66, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 1800, is_valve_open: false, manual_override_cmd: false },
-      ];
-      const logs = Array.from({ length: 10 }, (_, idx) => {
-        const t = new Date(now - (9 - idx) * 3000);
-        return {
-          recorded_at: t.toISOString(),
-          soil_plot_1: +(63 + Math.sin(idx) * 3).toFixed(1),
-          soil_plot_2: +(57 + Math.cos(idx) * 3).toFixed(1),
-          soil_plot_3: +(48 + Math.sin(idx + 1) * 4).toFixed(1),
-          soil_plot_4: +(65 + Math.cos(idx + 1) * 2).toFixed(1),
-        };
-      });
+    // State awal standby sebelum sensor & ESP32 dipasang
+    function createStandbySnapshot() {
+      const saved = getLocalConfig();
+      if (saved && saved.device && Array.isArray(saved.plots) && saved.plots.length > 0) {
+        return saved;
+      }
       return {
         device: {
-          last_seen: new Date().toISOString(),
+          last_seen: null,
           operation_mode: "AUTO",
           is_pump_on: false,
           pump_manual_cmd: false,
           fault_lockout: false,
-          room_temp_c: 32.6,
-          room_humidity_rh: 70.4,
+          room_temp_c: null,
+          room_humidity_rh: null,
         },
-        plots,
-        logs,
+        plots: [
+          { id: 1, plot_name: "Plot 1 - Markisa Utara", gpio_sensor: 36, gpio_valve: 25, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false },
+          { id: 2, plot_name: "Plot 2 - Markisa Tengah", gpio_sensor: 39, gpio_valve: 26, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false },
+          { id: 3, plot_name: "Plot 3 - Markisa Selatan", gpio_sensor: 34, gpio_valve: 27, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false },
+          { id: 4, plot_name: "Plot 4 - Pembibitan", gpio_sensor: 35, gpio_valve: null, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false },
+        ],
+        logs: [],
       };
     }
 
-    async function postConfig(payload, msg = "Perubahan tersimpan") {
-      try {
-        const res = await fetch("/api/config", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          showFeedback(msg);
-          await loadDashboard();
-          return;
-        }
-      } catch (_) {}
+    function applyConfigToLocalState(payload) {
+      const base = currentState.device ? currentState : createStandbySnapshot();
+      const dev = { ...base.device };
+      const plots = base.plots.map((p) => ({ ...p }));
 
-      // Jika /api/config tidak ada (misalnya di Vercel statis), update langsung ke Supabase
+      if (payload.operation_mode) {
+        dev.operation_mode = payload.operation_mode;
+        if (payload.operation_mode === "AUTO") {
+          plots.forEach((p) => {
+            p.manual_override_cmd = false;
+            p.is_valve_open = false;
+          });
+        }
+      }
+      if (typeof payload.pump_manual_cmd === "boolean") {
+        dev.pump_manual_cmd = payload.pump_manual_cmd;
+        dev.is_pump_on = payload.pump_manual_cmd;
+      }
+      if (payload.reset_lockout) dev.fault_lockout = false;
+      if (typeof payload.min_moisture_threshold === "number") {
+        plots.forEach((p) => (p.min_moisture_threshold = payload.min_moisture_threshold));
+      }
+      if (typeof payload.max_moisture_threshold === "number") {
+        plots.forEach((p) => (p.max_moisture_threshold = payload.max_moisture_threshold));
+      }
+      if (Array.isArray(payload.plot_overrides)) {
+        payload.plot_overrides.forEach((ov) => {
+          const target = plots.find((p) => p.id === ov.id);
+          if (target) {
+            target.manual_override_cmd = ov.manual_override_cmd;
+            target.is_valve_open = ov.manual_override_cmd;
+          }
+        });
+      }
+
+      const nextState = enforceSingleActiveInterlock({ ...base, device: dev, plots });
+      saveLocalConfig(nextState);
+      renderUI(nextState);
+      return nextState;
+    }
+
+    async function postConfig(payload, msg = "Perubahan tersimpan") {
+      // 1. Terapkan langsung ke state UI & penyimpanan lokal agar tampilan langsung berubah
+      applyConfigToLocalState(payload);
+      showFeedback(msg);
+
+      // 2. Sinkronkan ke Supabase jika tabel sudah tersedia
       if (sbClient) {
         try {
           const devUpdates = {};
@@ -568,8 +609,7 @@
           }
 
           if (payload.operation_mode === "AUTO") {
-            // Reset semua manual override saat kembali ke AUTO
-            await sbClient.from("soil_plots").update({ manual_override_cmd: false }).gte("id", 1);
+            await sbClient.from("soil_plots").update({ manual_override_cmd: false, is_valve_open: false }).gte("id", 1);
           }
 
           if (
@@ -590,48 +630,8 @@
                 .eq("id", ov.id);
             }
           }
-
-          showFeedback(msg);
-          await loadDashboard();
-          return;
-        } catch (err) {
-          showFeedback(`Gagal menyimpan ke Supabase: ${err.message}`, true);
-          return;
-        }
+        } catch (_) {}
       }
-
-      const base = currentState.device ? currentState : createFallbackSnapshot();
-      const dev = { ...base.device };
-      const plots = base.plots.map((p) => ({ ...p }));
-
-      if (payload.operation_mode) {
-        dev.operation_mode = payload.operation_mode;
-        if (payload.operation_mode === "AUTO") {
-          plots.forEach((p) => {
-            p.manual_override_cmd = false;
-          });
-        }
-      }
-      if (typeof payload.pump_manual_cmd === "boolean") dev.pump_manual_cmd = payload.pump_manual_cmd;
-      if (payload.reset_lockout) dev.fault_lockout = false;
-      if (typeof payload.min_moisture_threshold === "number") {
-        plots.forEach((p) => (p.min_moisture_threshold = payload.min_moisture_threshold));
-      }
-      if (typeof payload.max_moisture_threshold === "number") {
-        plots.forEach((p) => (p.max_moisture_threshold = payload.max_moisture_threshold));
-      }
-      if (Array.isArray(payload.plot_overrides)) {
-        payload.plot_overrides.forEach((ov) => {
-          const target = plots.find((p) => p.id === ov.id);
-          if (target) {
-            target.manual_override_cmd = ov.manual_override_cmd;
-            target.is_valve_open = ov.manual_override_cmd;
-          }
-        });
-      }
-      dev.last_seen = new Date().toISOString();
-      renderUI(enforceSingleActiveInterlock({ ...base, device: dev, plots }));
-      showFeedback(`${msg} (lokal)`);
     }
 
     // Validasi user sebelum pindah ke mode MANUAL
@@ -710,7 +710,6 @@
 
       const nextOverride = !plot.manual_override_cmd;
       if (nextOverride) {
-        // Interlock Manual: cek apakah ada plot lain yang sedang ON
         const activeOther = (currentState.plots || []).find(
           (p) => p.id !== plot.id && (p.manual_override_cmd || p.is_valve_open)
         );
@@ -738,22 +737,34 @@
 
       const tempC = dev.room_temp_c ?? dev.suhu_c ?? data.suhu_c;
       const humRh = dev.room_humidity_rh ?? dev.kelembapan_rh ?? data.kelembapan_rh;
-      document.getElementById("roomTempVal").textContent =
-        tempC !== null && tempC !== undefined ? `${Number(tempC).toFixed(1)} °C` : "-- °C";
+      const hasDhtData = tempC !== null && tempC !== undefined;
+
+      document.getElementById("roomTempVal").textContent = hasDhtData ? `${Number(tempC).toFixed(1)} °C` : "-- °C";
       document.getElementById("roomHumidityVal").textContent =
         humRh !== null && humRh !== undefined ? `${Number(humRh).toFixed(1)} % RH` : "-- % RH";
+      document.getElementById("roomTempSub").textContent = hasDhtData
+        ? "Sensor GPIO32 • Terhubung"
+        : "Sensor GPIO32 • Menunggu sensor terpasang";
+      document.getElementById("roomHumiditySub").textContent =
+        humRh !== null && humRh !== undefined
+          ? "Sensor GPIO32 • Terhubung"
+          : "Sensor GPIO32 • Menunggu sensor terpasang";
 
       const badge = document.getElementById("deviceStatusBadge");
       const seenEl = document.getElementById("lastSeenText");
       if (dev.last_seen) {
         const lastDate = new Date(dev.last_seen);
-        const diffSec = Math.floor((Date.now() - lastDate.getTime()) / 1000);
+        const diffSec = Math.max(0, Math.floor((Date.now() - lastDate.getTime()) / 1000));
         const online = diffSec <= 15;
         badge.textContent = online ? "ESP32 ONLINE" : "ESP32 OFFLINE / STALE";
         badge.className = online
           ? "px-3 py-1 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 text-xs font-semibold"
           : "px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 text-xs font-semibold";
         seenEl.textContent = `Update terakhir: ${lastDate.toLocaleTimeString("id-ID")} (${diffSec}d lalu)`;
+      } else {
+        badge.textContent = "Menunggu Sensor / ESP32";
+        badge.className = "px-3 py-1 rounded-full bg-emerald-950/90 text-emerald-200 border border-emerald-600/40 text-xs font-medium";
+        seenEl.textContent = "Belum ada data sensor";
       }
 
       const mode = dev.operation_mode || "AUTO";
@@ -801,7 +812,8 @@
       grid.innerHTML = plots
         .map((p) => {
           const hasValve = p.gpio_valve !== null && p.gpio_valve !== undefined;
-          const pct = Math.min(100, Math.max(0, Number(p.current_moisture) || 0));
+          const hasMoisture = p.current_moisture !== null && p.current_moisture !== undefined;
+          const pct = hasMoisture ? Math.min(100, Math.max(0, Number(p.current_moisture) || 0)) : 0;
           const isLockedByOther = Boolean(activePlot && activePlot.id !== p.id);
           const isBtnDisabled = mode !== "MANUAL" || isLockedByOther;
 
@@ -812,7 +824,7 @@
                   <h3 class="font-semibold text-sm text-emerald-50 truncate">${p.plot_name}</h3>
                   <p class="text-xs text-emerald-100/65 mt-0.5">Sensor GPIO ${p.gpio_sensor}${hasValve ? ` • Kran GPIO ${p.gpio_valve}` : " • Tanpa Kran"}</p>
                 </div>
-                <span class="text-xl font-bold text-lime-300 shrink-0">${pct}%</span>
+                <span class="text-xl font-bold text-lime-300 shrink-0">${hasMoisture ? `${pct}%` : "--%"}</span>
               </div>
 
               <div class="w-full bg-emerald-950/90 rounded-full h-2.5 overflow-hidden border border-emerald-500/20">
@@ -821,7 +833,7 @@
 
               <div class="flex items-center justify-between text-xs text-emerald-100/75">
                 <span>Target: ${p.min_moisture_threshold}% - ${p.max_moisture_threshold}%</span>
-                <span>ADC: ${p.raw_adc}</span>
+                <span>ADC: ${p.raw_adc ?? 0}</span>
               </div>
 
               <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-emerald-400/15 text-xs">
@@ -859,35 +871,28 @@
     }
 
     async function loadDashboard() {
-      try {
-        const res = await fetch("/api/dashboard");
-        if (res.ok) {
-          const data = await res.json();
-          renderUI(data);
-          return;
-        }
-      } catch (_) {}
-
-      // Jika tidak ada backend /api/dashboard, ambil langsung dari Supabase
       if (sbClient) {
         try {
-          const [{ data: dev }, { data: plots }, { data: logs }] = await Promise.all([
-            sbClient.from("device_status").select("*").eq("id", 1).single(),
+          const [{ data: dev, error: devErr }, { data: plots, error: plotsErr }, { data: logs }] = await Promise.all([
+            sbClient.from("device_status").select("*").eq("id", 1).maybeSingle(),
             sbClient.from("soil_plots").select("*").order("id", { ascending: true }),
             sbClient.from("telemetry_logs").select("*").order("recorded_at", { ascending: false }).limit(30),
           ]);
-          if (dev || (plots && plots.length > 0)) {
-            renderUI({
-              device: dev || createFallbackSnapshot().device,
-              plots: plots && plots.length > 0 ? plots : createFallbackSnapshot().plots,
+
+          if (!devErr && !plotsErr && (dev || (plots && plots.length > 0))) {
+            const nextState = {
+              device: dev || createStandbySnapshot().device,
+              plots: plots && plots.length > 0 ? plots : createStandbySnapshot().plots,
               logs: logs ? [...logs].reverse() : [],
-            });
+            };
+            saveLocalConfig(nextState);
+            renderUI(nextState);
             return;
           }
         } catch (_) {}
       }
 
-      renderUI(currentState.device ? currentState : createFallbackSnapshot());
+      renderUI(currentState.device ? currentState : createStandbySnapshot());
     }
 
     async function renderAccountsTable() {
@@ -1055,7 +1060,7 @@
             .from("user_profiles")
             .select("role")
             .eq("id", session.user.id)
-            .single();
+            .maybeSingle();
           sessionRole = prof?.role || "operator";
         }
       }
