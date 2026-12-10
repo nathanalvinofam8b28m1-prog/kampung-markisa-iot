@@ -330,7 +330,7 @@
             Interlock: Semua Kran Siaga
           </span>
         </div>
-        <span class="text-xs text-emerald-100/70">Sinkronisasi real-time antar user</span>
+        <span class="text-xs text-emerald-100/70">Baca sensor tanah: 10 menit (3 detik saat siram)</span>
       </div>
       <div id="plotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
     </section>
@@ -837,29 +837,34 @@
       const plots = data.plots || [];
       const logs = data.logs || [];
 
+      const lastDate = dev.last_seen ? new Date(dev.last_seen) : null;
+      const diffSec = lastDate ? Math.max(0, Math.floor((Date.now() - lastDate.getTime()) / 1000)) : null;
+      // DHT22 mengirim setiap 15 detik -> toleransi online 30 detik
+      const isOnline = diffSec !== null && diffSec <= 30;
+
       const tempC = dev.room_temp_c;
       const humRh = dev.room_humidity_rh;
-      const hasDhtData = tempC !== null && tempC !== undefined;
+      const hasDhtData = Boolean(dev.last_seen) && tempC !== null && tempC !== undefined;
+      const hasHumData = Boolean(dev.last_seen) && humRh !== null && humRh !== undefined;
 
       document.getElementById("roomTempVal").textContent = hasDhtData ? `${Number(tempC).toFixed(1)} °C` : "-- °C";
-      document.getElementById("roomHumidityVal").textContent =
-        humRh !== null && humRh !== undefined ? `${Number(humRh).toFixed(1)} % RH` : "-- % RH";
-      document.getElementById("roomTempSub").textContent = hasDhtData
-        ? "Sensor GPIO32 • Terhubung"
-        : "Sensor GPIO32 • Menunggu sensor terpasang";
-      document.getElementById("roomHumiditySub").textContent =
-        humRh !== null && humRh !== undefined
-          ? "Sensor GPIO32 • Terhubung"
-          : "Sensor GPIO32 • Menunggu sensor terpasang";
+      document.getElementById("roomHumidityVal").textContent = hasHumData ? `${Number(humRh).toFixed(1)} % RH` : "-- % RH";
+      document.getElementById("roomTempSub").textContent = !hasDhtData
+        ? "Sensor GPIO32 • Menunggu sensor terpasang"
+        : isOnline
+          ? "Sensor GPIO32 • Terhubung (Update 15 detik)"
+          : "Sensor GPIO32 • Terputus (Offline)";
+      document.getElementById("roomHumiditySub").textContent = !hasHumData
+        ? "Sensor GPIO32 • Menunggu sensor terpasang"
+        : isOnline
+          ? "Sensor GPIO32 • Terhubung (Update 15 detik)"
+          : "Sensor GPIO32 • Terputus (Offline)";
 
       const badge = document.getElementById("deviceStatusBadge");
       const seenEl = document.getElementById("lastSeenText");
-      if (dev.last_seen) {
-        const lastDate = new Date(dev.last_seen);
-        const diffSec = Math.max(0, Math.floor((Date.now() - lastDate.getTime()) / 1000));
-        const online = diffSec <= 15;
-        badge.textContent = online ? "ESP32 ONLINE" : "ESP32 OFFLINE / STALE";
-        badge.className = online
+      if (lastDate) {
+        badge.textContent = isOnline ? "ESP32 ONLINE" : "ESP32 OFFLINE / STALE";
+        badge.className = isOnline
           ? "px-3 py-1 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 text-xs font-semibold"
           : "px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 text-xs font-semibold";
         seenEl.textContent = `Update terakhir: ${lastDate.toLocaleTimeString("id-ID")} (${diffSec}d lalu)`;
