@@ -55,10 +55,6 @@
         </div>
       </div>
 
-      <div id="authModeNotice" class="hidden rounded-xl bg-amber-500/15 border border-amber-400/35 px-3.5 py-2.5 text-xs text-amber-200">
-        Mode simulasi lokal aktif. Akun awal: <strong>admin</strong> / password: <strong>markisa</strong>.
-      </div>
-
       <form id="loginForm" class="space-y-3.5">
         <div>
           <label for="loginIdentifier" class="block text-xs text-emerald-100/80 mb-1.5">Username / Email</label>
@@ -90,8 +86,8 @@
       </div>
 
       <div class="rounded-xl bg-amber-500/10 border border-amber-400/25 p-3 text-xs text-amber-100 space-y-1.5">
-        <p>• Penyiraman otomatis berdasarkan sensor akan dijeda.</p>
-        <p>• <strong>Interlock Aktif:</strong> Hanya 1 kran plot yang dapat menyala dalam satu waktu. Kran lain terkunci sampai kran aktif dimatikan.</p>
+        <p>• Penyiraman otomatis berdasarkan sensor akan dijeda untuk semua user.</p>
+        <p>• <strong>Interlock Lintas User:</strong> Hanya 1 kran plot yang dapat menyala dalam satu waktu. Kran lain otomatis terkunci di seluruh HP & laptop sampai dimatikan.</p>
       </div>
 
       <label class="flex items-start gap-2.5 text-xs text-emerald-100/85 cursor-pointer select-none">
@@ -114,6 +110,11 @@
 
   <!-- ================= DASHBOARD UTAMA ================= -->
   <div id="dashboardApp" class="hidden max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
+    <!-- Peringatan jika tabel Supabase belum dibuat -->
+    <div id="dbSyncWarning" class="hidden rounded-2xl bg-rose-950/90 border border-rose-500/50 p-4 text-xs sm:text-sm text-rose-100">
+      <strong>Sinkronisasi Database Gagal:</strong> <span id="dbSyncWarningText"></span>
+    </div>
+
     <!-- Header -->
     <header class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
       <div class="flex items-center gap-3">
@@ -127,7 +128,7 @@
             Smart Irrigation System — Kampung Markisa
           </h1>
           <p class="text-xs sm:text-sm text-emerald-100/75 truncate">
-            Hybrid Edge-to-Web • ESP32 + Supabase + Interlock 1 Plot
+            Hybrid Edge-to-Web • Sinkronisasi Real-Time Semua Perangkat
           </p>
         </div>
       </div>
@@ -184,7 +185,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="font-semibold text-sm sm:text-base text-emerald-100">Manajemen Akun (Khusus Admin)</h2>
-          <p class="text-xs text-emerald-100/65">Hanya akun dengan role admin yang dapat menambahkan atau mengelola akun.</p>
+          <p class="text-xs text-emerald-100/65">Semua akun yang dibuat memiliki hak penuh mengatur penyiraman. Hanya admin yang dapat menambah akun baru.</p>
         </div>
         <button onclick="toggleSection('adminSection')" class="text-xs text-emerald-300 hover:underline cursor-pointer">Tutup</button>
       </div>
@@ -204,8 +205,8 @@
           <label class="block text-xs text-emerald-100/80 mb-1.5">Role</label>
           <select id="newAccRole"
             class="w-full min-h-[42px] rounded-xl bg-emerald-950/75 border border-emerald-400/25 focus:border-emerald-400 focus:outline-none px-3.5 py-2 text-sm text-emerald-50">
-            <option value="operator">Operator</option>
-            <option value="admin">Admin</option>
+            <option value="operator">Operator (Kontrol Penuh Sistem)</option>
+            <option value="admin">Admin (Kontrol Penuh + Kelola Akun)</option>
           </select>
         </div>
         <button type="submit" class="min-h-[42px] px-4 py-2 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 text-sm font-bold transition cursor-pointer">
@@ -220,7 +221,7 @@
             <tr class="border-b border-emerald-400/20 text-emerald-200/80">
               <th class="py-2 pr-4">Akun</th>
               <th class="py-2 px-4">Role</th>
-              <th class="py-2 pl-4 text-right">Aksi</th>
+              <th class="py-2 pl-4 text-right">Status</th>
             </tr>
           </thead>
           <tbody id="accountsTableBody" class="divide-y divide-emerald-400/10"></tbody>
@@ -271,7 +272,7 @@
         <div class="space-y-3.5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
             <h2 class="font-semibold text-sm sm:text-base text-emerald-100">Pengaturan Ambang Batas Kelembapan (%)</h2>
-            <span class="text-xs text-emerald-300/80">Bergiliran Otomatis (1 Plot Aktif/Sesi)</span>
+            <span id="thresholdActorLabel" class="text-xs text-emerald-300/80">Sinkron ke semua akun & perangkat</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
@@ -301,7 +302,7 @@
         <div>
           <p class="text-xs text-emerald-100/70">Suhu Ruangan / Udara (DHT22)</p>
           <p id="roomTempVal" class="text-2xl sm:text-3xl font-bold text-lime-300 mt-1">-- °C</p>
-          <p id="roomTempSub" class="text-xs text-emerald-100/60 mt-0.5">Sensor GPIO32 • Menunggu data</p>
+          <p id="roomTempSub" class="text-xs text-emerald-100/60 mt-0.5">Sensor GPIO32 • Menunggu sensor terpasang</p>
         </div>
         <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/25 text-xs text-emerald-200 font-semibold">
           DHT22
@@ -312,7 +313,7 @@
         <div>
           <p class="text-xs text-emerald-100/70">Kelembapan Ruangan / Udara (DHT22)</p>
           <p id="roomHumidityVal" class="text-2xl sm:text-3xl font-bold text-sky-300 mt-1">-- % RH</p>
-          <p id="roomHumiditySub" class="text-xs text-emerald-100/60 mt-0.5">Sensor GPIO32 • Menunggu data</p>
+          <p id="roomHumiditySub" class="text-xs text-emerald-100/60 mt-0.5">Sensor GPIO32 • Menunggu sensor terpasang</p>
         </div>
         <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/25 text-xs text-sky-200 font-semibold">
           % RH
@@ -329,7 +330,7 @@
             Interlock: Semua Kran Siaga
           </span>
         </div>
-        <span class="text-xs text-emerald-100/70">Update otomatis tiap 3 detik</span>
+        <span class="text-xs text-emerald-100/70">Sinkronisasi real-time antar user</span>
       </div>
       <div id="plotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
     </section>
@@ -351,58 +352,14 @@
     const SUPABASE_ANON_KEY = "sb_publishable_qJGDM5P00mVa-g8DT1q3uQ_2NEvy_Wt";
     const AUTH_DOMAIN = "markisa.local";
 
-    const IS_DEMO_AUTH =
-      SUPABASE_URL.includes("PROJECT_REF") || SUPABASE_ANON_KEY === "YOUR_SUPABASE_ANON_KEY";
-    const sbClient =
-      !IS_DEMO_AUTH && window.supabase
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-        : null;
-
-    const DEMO_USERS_KEY = "markisa_ui_demo_users_v1";
-    const DEMO_SESSION_KEY = "markisa_ui_demo_session_v1";
-    const LOCAL_CONFIG_KEY = "markisa_local_config_v1";
+    const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentState = { device: null, plots: [], logs: [] };
     let chart;
     let activeUserEmail = "";
     let activeUserRole = "operator";
-
-    function getLocalConfig() {
-      try {
-        return JSON.parse(localStorage.getItem(LOCAL_CONFIG_KEY) || "null");
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function saveLocalConfig(state) {
-      try {
-        localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(state));
-      } catch (_) {}
-    }
-
-    function ensureDemoUsers() {
-      if (!localStorage.getItem(DEMO_USERS_KEY)) {
-        localStorage.setItem(
-          DEMO_USERS_KEY,
-          JSON.stringify([{ email: `admin@${AUTH_DOMAIN}`, password: "markisa", role: "admin" }])
-        );
-      }
-    }
-
-    function getDemoUsers() {
-      ensureDemoUsers();
-      return JSON.parse(localStorage.getItem(DEMO_USERS_KEY) || "[]");
-    }
-
-    function saveDemoUsers(users) {
-      localStorage.setItem(DEMO_USERS_KEY, JSON.stringify(users));
-    }
-
-    if (IS_DEMO_AUTH) {
-      ensureDemoUsers();
-      document.getElementById("authModeNotice").classList.remove("hidden");
-    }
+    let realtimeChannel = null;
+    let isBusyAction = false;
 
     function normalizeEmail(input) {
       const clean = input.trim().toLowerCase();
@@ -417,6 +374,17 @@
       const el = document.getElementById(elId);
       el.textContent = text;
       el.className = `text-xs font-medium min-h-[1rem] ${isErr ? "text-rose-300" : "text-lime-300"}`;
+    }
+
+    function showDbWarning(text) {
+      const box = document.getElementById("dbSyncWarning");
+      const span = document.getElementById("dbSyncWarningText");
+      if (text) {
+        span.textContent = text;
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
     }
 
     function initChart() {
@@ -470,10 +438,9 @@
       setTimeout(() => {
         const el = document.getElementById("feedbackMsg");
         if (el.textContent === msg) el.textContent = "";
-      }, 3500);
+      }, 4000);
     }
 
-    // Pastikan aturan bergiliran (hanya 1 plot aktif pada satu waktu)
     function enforceSingleActiveInterlock(data) {
       const dev = data.device || {};
       const plots = (data.plots || []).map((p) => ({ ...p }));
@@ -492,7 +459,6 @@
           p.manual_override_cmd = false;
         });
 
-        // Hanya aktifkan auto-siram jika data sensor asli sudah masuk (bukan null / 0 standby)
         if (!activeFound) {
           const dryPlot = plots.find(
             (p) =>
@@ -511,9 +477,11 @@
       } else {
         let manualFound = false;
         plots.forEach((p) => {
-          if (p.manual_override_cmd) {
+          if (p.manual_override_cmd || p.is_valve_open) {
             if (!manualFound) {
               manualFound = true;
+              p.manual_override_cmd = true;
+              p.is_valve_open = true;
             } else {
               p.manual_override_cmd = false;
               p.is_valve_open = false;
@@ -525,14 +493,10 @@
       return { ...data, device: dev, plots };
     }
 
-    // State awal standby sebelum sensor & ESP32 dipasang
-    function createStandbySnapshot() {
-      const saved = getLocalConfig();
-      if (saved && saved.device && Array.isArray(saved.plots) && saved.plots.length > 0) {
-        return saved;
-      }
+    function getDefaultStandby() {
       return {
         device: {
+          id: 1,
           last_seen: null,
           operation_mode: "AUTO",
           is_pump_on: false,
@@ -540,105 +504,105 @@
           fault_lockout: false,
           room_temp_c: null,
           room_humidity_rh: null,
+          updated_by: null,
         },
         plots: [
-          { id: 1, plot_name: "Plot 1 - Markisa Utara", gpio_sensor: 36, gpio_valve: 25, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false },
-          { id: 2, plot_name: "Plot 2 - Markisa Tengah", gpio_sensor: 39, gpio_valve: 26, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false },
-          { id: 3, plot_name: "Plot 3 - Markisa Selatan", gpio_sensor: 34, gpio_valve: 27, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false },
-          { id: 4, plot_name: "Plot 4 - Pembibitan", gpio_sensor: 35, gpio_valve: null, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false },
+          { id: 1, plot_name: "Plot 1 - Markisa Utara", gpio_sensor: 36, gpio_valve: 25, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
+          { id: 2, plot_name: "Plot 2 - Markisa Tengah", gpio_sensor: 39, gpio_valve: 26, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
+          { id: 3, plot_name: "Plot 3 - Markisa Selatan", gpio_sensor: 34, gpio_valve: 27, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
+          { id: 4, plot_name: "Plot 4 - Pembibitan", gpio_sensor: 35, gpio_valve: null, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
         ],
         logs: [],
       };
     }
 
-    function applyConfigToLocalState(payload) {
-      const base = currentState.device ? currentState : createStandbySnapshot();
-      const dev = { ...base.device };
-      const plots = base.plots.map((p) => ({ ...p }));
+    async function loadDashboard() {
+      try {
+        const [
+          { data: dev, error: devErr },
+          { data: plots, error: plotsErr },
+          { data: logs, error: logsErr },
+        ] = await Promise.all([
+          sbClient.from("device_status").select("*").eq("id", 1).maybeSingle(),
+          sbClient.from("soil_plots").select("*").order("id", { ascending: true }),
+          sbClient.from("telemetry_logs").select("*").order("recorded_at", { ascending: false }).limit(30),
+        ]);
 
-      if (payload.operation_mode) {
-        dev.operation_mode = payload.operation_mode;
-        if (payload.operation_mode === "AUTO") {
-          plots.forEach((p) => {
-            p.manual_override_cmd = false;
-            p.is_valve_open = false;
-          });
+        if (devErr) throw devErr;
+        if (plotsErr) throw plotsErr;
+        if (logsErr) throw logsErr;
+
+        showDbWarning("");
+        const fallback = getDefaultStandby();
+        renderUI({
+          device: dev || fallback.device,
+          plots: plots && plots.length > 0 ? plots : fallback.plots,
+          logs: logs ? [...logs].reverse() : [],
+        });
+      } catch (err) {
+        showDbWarning(
+          `Gagal membaca database Supabase (${err.message}). Pastikan SQL tabel & policy sudah dijalankan di SQL Editor.`
+        );
+        if (!currentState.device) {
+          renderUI(getDefaultStandby());
         }
       }
-      if (typeof payload.pump_manual_cmd === "boolean") {
-        dev.pump_manual_cmd = payload.pump_manual_cmd;
-        dev.is_pump_on = payload.pump_manual_cmd;
-      }
-      if (payload.reset_lockout) dev.fault_lockout = false;
-      if (typeof payload.min_moisture_threshold === "number") {
-        plots.forEach((p) => (p.min_moisture_threshold = payload.min_moisture_threshold));
-      }
-      if (typeof payload.max_moisture_threshold === "number") {
-        plots.forEach((p) => (p.max_moisture_threshold = payload.max_moisture_threshold));
-      }
-      if (Array.isArray(payload.plot_overrides)) {
-        payload.plot_overrides.forEach((ov) => {
-          const target = plots.find((p) => p.id === ov.id);
-          if (target) {
-            target.manual_override_cmd = ov.manual_override_cmd;
-            target.is_valve_open = ov.manual_override_cmd;
-          }
-        });
-      }
-
-      const nextState = enforceSingleActiveInterlock({ ...base, device: dev, plots });
-      saveLocalConfig(nextState);
-      renderUI(nextState);
-      return nextState;
     }
 
-    async function postConfig(payload, msg = "Perubahan tersimpan") {
-      // 1. Terapkan langsung ke state UI & penyimpanan lokal agar tampilan langsung berubah
-      applyConfigToLocalState(payload);
-      showFeedback(msg);
-
-      // 2. Sinkronkan ke Supabase jika tabel sudah tersedia
-      if (sbClient) {
-        try {
-          const devUpdates = {};
-          if (payload.operation_mode) devUpdates.operation_mode = payload.operation_mode;
-          if (typeof payload.pump_manual_cmd === "boolean") devUpdates.pump_manual_cmd = payload.pump_manual_cmd;
-          if (payload.reset_lockout) devUpdates.fault_lockout = false;
-          if (Object.keys(devUpdates).length > 0) {
-            await sbClient.from("device_status").update(devUpdates).eq("id", 1);
-          }
-
-          if (payload.operation_mode === "AUTO") {
-            await sbClient.from("soil_plots").update({ manual_override_cmd: false, is_valve_open: false }).gte("id", 1);
-          }
-
-          if (
-            typeof payload.min_moisture_threshold === "number" ||
-            typeof payload.max_moisture_threshold === "number"
-          ) {
-            const thrUpdate = {};
-            if (typeof payload.min_moisture_threshold === "number") thrUpdate.min_moisture_threshold = payload.min_moisture_threshold;
-            if (typeof payload.max_moisture_threshold === "number") thrUpdate.max_moisture_threshold = payload.max_moisture_threshold;
-            await sbClient.from("soil_plots").update(thrUpdate).gte("id", 1);
-          }
-
-          if (Array.isArray(payload.plot_overrides)) {
-            for (const ov of payload.plot_overrides) {
-              await sbClient
-                .from("soil_plots")
-                .update({ manual_override_cmd: ov.manual_override_cmd, is_valve_open: ov.manual_override_cmd })
-                .eq("id", ov.id);
-            }
-          }
-        } catch (_) {}
+    function subscribeRealtime() {
+      if (realtimeChannel) {
+        sbClient.removeChannel(realtimeChannel);
       }
+
+      realtimeChannel = sbClient
+        .channel("markisa-live-sync")
+        .on("postgres_changes", { event: "*", schema: "public", table: "device_status" }, () => {
+          loadDashboard();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "soil_plots" }, () => {
+          loadDashboard();
+        })
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "telemetry_logs" }, () => {
+          loadDashboard();
+        })
+        .subscribe();
     }
 
-    // Validasi user sebelum pindah ke mode MANUAL
-    function requestModeChange(mode) {
+    async function requestModeChange(mode) {
+      if (isBusyAction) return;
       const currentMode = (currentState.device && currentState.device.operation_mode) || "AUTO";
+
       if (mode === "AUTO") {
-        postConfig({ operation_mode: "AUTO", pump_manual_cmd: false }, "Mode diubah ke AUTO (bergiliran aktif)");
+        isBusyAction = true;
+        try {
+          const { error: devErr } = await sbClient
+            .from("device_status")
+            .upsert({
+              id: 1,
+              operation_mode: "AUTO",
+              is_pump_on: false,
+              pump_manual_cmd: false,
+              updated_by: activeUserEmail,
+            });
+          if (devErr) throw devErr;
+
+          const { error: plotErr } = await sbClient
+            .from("soil_plots")
+            .update({
+              manual_override_cmd: false,
+              is_valve_open: false,
+              updated_by: activeUserEmail,
+            })
+            .gte("id", 1);
+          if (plotErr) throw plotErr;
+
+          showFeedback("Mode diubah ke AUTO (semua kran manual dimatikan & tersinkron).");
+          await loadDashboard();
+        } catch (err) {
+          showFeedback(`Gagal mengubah mode: ${err.message}`, true);
+        } finally {
+          isBusyAction = false;
+        }
         return;
       }
 
@@ -662,70 +626,208 @@
       document.getElementById("manualConfirmModal").classList.add("hidden");
     }
 
-    function confirmSwitchToManual() {
+    async function confirmSwitchToManual() {
       const checked = document.getElementById("manualConfirmCheck").checked;
       if (!checked) {
         document.getElementById("manualModalErr").textContent = "Centang kotak konfirmasi terlebih dahulu.";
         return;
       }
       closeManualModal();
-      postConfig({ operation_mode: "MANUAL" }, `Mode MANUAL diaktifkan oleh ${activeUserEmail}`);
+      if (isBusyAction) return;
+      isBusyAction = true;
+
+      try {
+        const { error } = await sbClient
+          .from("device_status")
+          .upsert({
+            id: 1,
+            operation_mode: "MANUAL",
+            updated_by: activeUserEmail,
+          });
+        if (error) throw error;
+
+        showFeedback(`Mode MANUAL diaktifkan oleh ${activeUserEmail} (tersinkron ke semua perangkat).`);
+        await loadDashboard();
+      } catch (err) {
+        showFeedback(`Gagal mengaktifkan Mode MANUAL: ${err.message}`, true);
+      } finally {
+        isBusyAction = false;
+      }
     }
 
-    function togglePumpManual() {
+    async function togglePumpManual() {
       const mode = (currentState.device && currentState.device.operation_mode) || "AUTO";
       if (mode !== "MANUAL") {
         showFeedback("Pindah ke Mode MANUAL terlebih dahulu untuk mengontrol pompa manual.", true);
         return;
       }
-      const nextCmd = !(currentState.device && currentState.device.pump_manual_cmd);
-      postConfig({ pump_manual_cmd: nextCmd }, `Perintah pompa manual: ${nextCmd ? "ON" : "OFF"}`);
+      if (isBusyAction) return;
+      isBusyAction = true;
+
+      try {
+        const nextCmd = !(currentState.device && currentState.device.pump_manual_cmd);
+        const { error } = await sbClient
+          .from("device_status")
+          .upsert({
+            id: 1,
+            pump_manual_cmd: nextCmd,
+            is_pump_on: nextCmd,
+            updated_by: activeUserEmail,
+          });
+        if (error) throw error;
+
+        showFeedback(`Pompa utama ${nextCmd ? "DINYALAKAN" : "DIMATIKAN"} oleh ${activeUserEmail}.`);
+        await loadDashboard();
+      } catch (err) {
+        showFeedback(`Gagal mengubah status pompa: ${err.message}`, true);
+      } finally {
+        isBusyAction = false;
+      }
     }
 
-    function resetLockout() {
-      postConfig({ reset_lockout: true }, "Lockout direset");
+    async function resetLockout() {
+      if (isBusyAction) return;
+      isBusyAction = true;
+      try {
+        const { error } = await sbClient
+          .from("device_status")
+          .upsert({ id: 1, fault_lockout: false, updated_by: activeUserEmail });
+        if (error) throw error;
+
+        showFeedback("Lockout berhasil direset.");
+        await loadDashboard();
+      } catch (err) {
+        showFeedback(`Gagal reset lockout: ${err.message}`, true);
+      } finally {
+        isBusyAction = false;
+      }
     }
 
-    function saveThresholds() {
-      const minVal = Number(document.getElementById("minThrInput").value);
-      const maxVal = Number(document.getElementById("maxThrInput").value);
-      if (minVal >= maxVal) {
-        showFeedback("Batas minimal harus lebih kecil dari batas maksimal.", true);
+    async function saveThresholds() {
+      const minInput = document.getElementById("minThrInput");
+      const maxInput = document.getElementById("maxThrInput");
+      const minVal = Number(minInput.value);
+      const maxVal = Number(maxInput.value);
+
+      if (Number.isNaN(minVal) || Number.isNaN(maxVal) || minVal < 0 || maxVal > 100 || minVal >= maxVal) {
+        showFeedback("Batas minimal harus lebih kecil dari batas maksimal (0–100%).", true);
         return;
       }
-      postConfig(
-        { min_moisture_threshold: minVal, max_moisture_threshold: maxVal },
-        `Threshold disimpan (${minVal}% - ${maxVal}%)`
-      );
+
+      if (isBusyAction) return;
+      isBusyAction = true;
+      minInput.blur();
+      maxInput.blur();
+
+      try {
+        const basePlots =
+          currentState.plots && currentState.plots.length > 0
+            ? currentState.plots
+            : getDefaultStandby().plots;
+
+        const upsertRows = basePlots.map((p) => ({
+          id: p.id,
+          plot_name: p.plot_name,
+          gpio_sensor: p.gpio_sensor,
+          gpio_valve: p.gpio_valve,
+          min_moisture_threshold: minVal,
+          max_moisture_threshold: maxVal,
+          updated_by: activeUserEmail,
+        }));
+
+        const { error } = await sbClient
+          .from("soil_plots")
+          .upsert(upsertRows, { onConflict: "id" });
+        if (error) throw error;
+
+        showFeedback(`Threshold tersinkron ke semua perangkat (${minVal}% - ${maxVal}%) oleh ${activeUserEmail}.`);
+        await loadDashboard();
+      } catch (err) {
+        showFeedback(`Gagal menyimpan threshold ke Supabase: ${err.message}`, true);
+      } finally {
+        isBusyAction = false;
+      }
     }
 
-    function togglePlotValve(plot) {
-      if (plot.gpio_valve === null || plot.gpio_valve === undefined) return;
-      const mode = (currentState.device && currentState.device.operation_mode) || "AUTO";
+    async function togglePlotValve(plotId) {
+      if (isBusyAction) return;
+      isBusyAction = true;
 
-      if (mode !== "MANUAL") {
-        showFeedback("Kran hanya bisa dikontrol manual saat Mode MANUAL aktif.", true);
-        return;
-      }
+      try {
+        // Ambil kondisi terbaru langsung dari Supabase agar tidak bentrok antar user
+        const [{ data: freshDev, error: devErr }, { data: freshPlots, error: plotErr }] = await Promise.all([
+          sbClient.from("device_status").select("*").eq("id", 1).single(),
+          sbClient.from("soil_plots").select("*").order("id", { ascending: true }),
+        ]);
+        if (devErr) throw devErr;
+        if (plotErr) throw plotErr;
 
-      const nextOverride = !plot.manual_override_cmd;
-      if (nextOverride) {
-        const activeOther = (currentState.plots || []).find(
-          (p) => p.id !== plot.id && (p.manual_override_cmd || p.is_valve_open)
-        );
-        if (activeOther) {
-          showFeedback(
-            `Ditolak: ${activeOther.plot_name} sedang menyala! Matikan dulu sebelum menyalakan ${plot.plot_name}.`,
-            true
-          );
+        const mode = freshDev.operation_mode || "AUTO";
+        if (mode !== "MANUAL") {
+          showFeedback("Kran hanya bisa dikontrol manual saat Mode MANUAL aktif.", true);
+          await loadDashboard();
           return;
         }
-      }
 
-      postConfig(
-        { plot_overrides: [{ id: plot.id, manual_override_cmd: nextOverride }] },
-        `Override kran ${plot.plot_name}: ${nextOverride ? "BUKA (Plot lain terkunci)" : "TUTUP"}`
-      );
+        const targetPlot = freshPlots.find((p) => p.id === plotId);
+        if (!targetPlot || targetPlot.gpio_valve === null || targetPlot.gpio_valve === undefined) return;
+
+        const nextOverride = !targetPlot.manual_override_cmd;
+
+        if (nextOverride) {
+          const activeOther = freshPlots.find(
+            (p) => p.id !== plotId && (p.manual_override_cmd || p.is_valve_open)
+          );
+          if (activeOther) {
+            const who = activeOther.updated_by ? ` oleh ${activeOther.updated_by}` : "";
+            showFeedback(
+              `Ditolak: ${activeOther.plot_name} sedang MENYALA${who}! Matikan dulu sebelum menyalakan ${targetPlot.plot_name}.`,
+              true
+            );
+            await loadDashboard();
+            return;
+          }
+
+          // Kunci semua plot lain agar pasti tertutup, dan buka hanya plot yang dipilih
+          const { error: closeOthersErr } = await sbClient
+            .from("soil_plots")
+            .update({ manual_override_cmd: false, is_valve_open: false })
+            .neq("id", plotId);
+          if (closeOthersErr) throw closeOthersErr;
+        }
+
+        const { error: updatePlotErr } = await sbClient
+          .from("soil_plots")
+          .update({
+            manual_override_cmd: nextOverride,
+            is_valve_open: nextOverride,
+            updated_by: activeUserEmail,
+          })
+          .eq("id", plotId);
+        if (updatePlotErr) throw updatePlotErr;
+
+        // Sinkronkan pompa utama mengikuti status kran manual
+        const { error: updateDevErr } = await sbClient
+          .from("device_status")
+          .update({
+            is_pump_on: nextOverride,
+            pump_manual_cmd: nextOverride,
+            updated_by: activeUserEmail,
+          })
+          .eq("id", 1);
+        if (updateDevErr) throw updateDevErr;
+
+        showFeedback(
+          nextOverride
+            ? `${targetPlot.plot_name} DIBUKA oleh ${activeUserEmail} (plot lain terkunci di semua user).`
+            : `${targetPlot.plot_name} DITUTUP oleh ${activeUserEmail} (semua plot kembali siaga).`
+        );
+        await loadDashboard();
+      } catch (err) {
+        showFeedback(`Gagal mengubah status kran: ${err.message}`, true);
+      } finally {
+        isBusyAction = false;
+      }
     }
 
     function renderUI(rawData) {
@@ -735,8 +837,8 @@
       const plots = data.plots || [];
       const logs = data.logs || [];
 
-      const tempC = dev.room_temp_c ?? dev.suhu_c ?? data.suhu_c;
-      const humRh = dev.room_humidity_rh ?? dev.kelembapan_rh ?? data.kelembapan_rh;
+      const tempC = dev.room_temp_c;
+      const humRh = dev.room_humidity_rh;
       const hasDhtData = tempC !== null && tempC !== undefined;
 
       document.getElementById("roomTempVal").textContent = hasDhtData ? `${Number(tempC).toFixed(1)} °C` : "-- °C";
@@ -775,8 +877,9 @@
           ? "px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
           : "px-2.5 py-0.5 text-xs font-semibold rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30";
 
+      const actorInfo = dev.updated_by ? ` • Oleh: ${dev.updated_by}` : "";
       document.getElementById("pumpStateText").textContent =
-        `Status Fisik: ${dev.is_pump_on ? "MENYALA" : "MATI"} • Cmd Manual: ${dev.pump_manual_cmd ? "ON" : "OFF"}`;
+        `Status Fisik: ${dev.is_pump_on ? "MENYALA" : "MATI"} • Cmd Manual: ${dev.pump_manual_cmd ? "ON" : "OFF"}${actorInfo}`;
 
       const lockoutBox = document.getElementById("lockoutBox");
       if (dev.fault_lockout) {
@@ -793,12 +896,16 @@
       if (plots.length > 0 && document.activeElement !== document.getElementById("maxThrInput")) {
         document.getElementById("maxThrInput").value = plots[0].max_moisture_threshold;
       }
+      if (plots.length > 0 && plots[0].updated_by) {
+        document.getElementById("thresholdActorLabel").textContent =
+          `Terakhir diubah oleh ${plots[0].updated_by}`;
+      }
 
-      // Status Interlock global
       const activePlot = plots.find((p) => p.is_valve_open || p.manual_override_cmd);
       const interlockPill = document.getElementById("interlockStatusPill");
       if (activePlot) {
-        interlockPill.textContent = `Interlock Aktif: ${activePlot.plot_name} MENYALA (Plot lain terkunci)`;
+        const byUser = activePlot.updated_by ? ` (${activePlot.updated_by})` : "";
+        interlockPill.textContent = `Interlock Aktif: ${activePlot.plot_name} MENYALA${byUser} • Plot lain terkunci`;
         interlockPill.className =
           "px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[11px] font-semibold text-amber-200";
       } else {
@@ -818,7 +925,7 @@
           const isBtnDisabled = mode !== "MANUAL" || isLockedByOther;
 
           return `
-            <div class="glass-card rounded-2xl p-4 space-y-3 hover:border-emerald-400/35 transition ${p.is_valve_open ? "ring-1 ring-sky-400/50" : ""}">
+            <div class="glass-card rounded-2xl p-4 space-y-3 hover:border-emerald-400/35 transition ${p.is_valve_open ? "ring-2 ring-sky-400/70 bg-sky-950/30" : ""}">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <h3 class="font-semibold text-sm text-emerald-50 truncate">${p.plot_name}</h3>
@@ -837,17 +944,20 @@
               </div>
 
               <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-emerald-400/15 text-xs">
-                <span>Kran: <strong class="${p.is_valve_open ? "text-sky-300" : "text-emerald-100/65"}">${hasValve ? (p.is_valve_open ? "TERBUKA" : "TERTUTUP") : "N/A"}</strong></span>
+                <div class="min-w-0">
+                  <span>Kran: <strong class="${p.is_valve_open ? "text-sky-300" : "text-emerald-100/65"}">${hasValve ? (p.is_valve_open ? "TERBUKA" : "TERTUTUP") : "N/A"}</strong></span>
+                  ${p.is_valve_open && p.updated_by ? `<p class="text-[11px] text-sky-200/80 truncate">Aktif: ${p.updated_by}</p>` : ""}
+                </div>
                 ${
                   hasValve
-                    ? `<button onclick='togglePlotValve(${JSON.stringify(p)})'
+                    ? `<button onclick="togglePlotValve(${p.id})"
                         ${isBtnDisabled ? "disabled" : ""}
                         title="${mode !== "MANUAL" ? "Aktifkan Mode MANUAL terlebih dahulu" : isLockedByOther ? "Terkunci karena plot lain sedang menyala" : "Toggle kran manual"}"
-                        class="min-h-[36px] px-3 py-1 rounded-lg border text-xs font-medium transition ${
+                        class="min-h-[36px] px-3 py-1 rounded-lg border text-xs font-medium transition shrink-0 ${
                           isBtnDisabled
                             ? "bg-emerald-950/60 border-emerald-400/15 text-emerald-100/40 cursor-not-allowed"
                             : p.manual_override_cmd
-                              ? "bg-sky-600/80 hover:bg-sky-500 border-sky-400/50 text-white cursor-pointer"
+                              ? "bg-sky-600/90 hover:bg-sky-500 border-sky-400/50 text-white cursor-pointer"
                               : "bg-emerald-900/80 hover:bg-emerald-800 border-emerald-400/30 text-emerald-100 cursor-pointer"
                         }">
                         ${isLockedByOther && mode === "MANUAL" ? "Terkunci" : `Cmd: ${p.manual_override_cmd ? "BUKA" : "TUTUP"}`}
@@ -870,55 +980,9 @@
       }
     }
 
-    async function loadDashboard() {
-      if (sbClient) {
-        try {
-          const [{ data: dev, error: devErr }, { data: plots, error: plotsErr }, { data: logs }] = await Promise.all([
-            sbClient.from("device_status").select("*").eq("id", 1).maybeSingle(),
-            sbClient.from("soil_plots").select("*").order("id", { ascending: true }),
-            sbClient.from("telemetry_logs").select("*").order("recorded_at", { ascending: false }).limit(30),
-          ]);
-
-          if (!devErr && !plotsErr && (dev || (plots && plots.length > 0))) {
-            const nextState = {
-              device: dev || createStandbySnapshot().device,
-              plots: plots && plots.length > 0 ? plots : createStandbySnapshot().plots,
-              logs: logs ? [...logs].reverse() : [],
-            };
-            saveLocalConfig(nextState);
-            renderUI(nextState);
-            return;
-          }
-        } catch (_) {}
-      }
-
-      renderUI(currentState.device ? currentState : createStandbySnapshot());
-    }
-
     async function renderAccountsTable() {
       if (activeUserRole !== "admin") return;
       const tbody = document.getElementById("accountsTableBody");
-
-      if (IS_DEMO_AUTH) {
-        tbody.innerHTML = getDemoUsers()
-          .map(
-            (u) => `
-              <tr>
-                <td class="py-2 pr-4 text-emerald-50">${u.email}</td>
-                <td class="py-2 px-4 text-emerald-200 uppercase text-xs font-semibold">${u.role}</td>
-                <td class="py-2 pl-4 text-right">
-                  ${
-                    u.email === `admin@${AUTH_DOMAIN}`
-                      ? `<span class="text-xs text-emerald-100/50">Akun Utama</span>`
-                      : `<button onclick="deleteDemoAccount('${u.email}')" class="px-2.5 py-1 rounded-lg bg-rose-900/80 hover:bg-rose-800 text-rose-200 text-xs font-semibold cursor-pointer">Hapus</button>`
-                  }
-                </td>
-              </tr>
-            `
-          )
-          .join("");
-        return;
-      }
 
       const { data } = await sbClient.from("user_profiles").select("email, role").order("created_at");
       tbody.innerHTML = (data || [])
@@ -927,18 +991,11 @@
             <tr>
               <td class="py-2 pr-4 text-emerald-50">${u.email}</td>
               <td class="py-2 px-4 text-emerald-200 uppercase text-xs font-semibold">${u.role}</td>
-              <td class="py-2 pl-4 text-right"><span class="text-xs text-emerald-100/60">Aktif</span></td>
+              <td class="py-2 pl-4 text-right"><span class="text-xs text-emerald-100/60">Kontrol Penuh</span></td>
             </tr>
           `
         )
         .join("");
-    }
-
-    function deleteDemoAccount(email) {
-      if (email === `admin@${AUTH_DOMAIN}`) return;
-      saveDemoUsers(getDemoUsers().filter((u) => u.email !== email));
-      setMsg("adminMsg", `Akun ${email} dihapus.`);
-      renderAccountsTable();
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -946,17 +1003,6 @@
       setMsg("loginErrorMsg", "");
       const email = normalizeEmail(document.getElementById("loginIdentifier").value);
       const password = document.getElementById("loginPassword").value;
-
-      if (IS_DEMO_AUTH) {
-        const found = getDemoUsers().find((u) => u.email === email && u.password === password);
-        if (!found) {
-          setMsg("loginErrorMsg", "Username/email atau password tidak sesuai.", true);
-          return;
-        }
-        localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify({ email: found.email, role: found.role }));
-        await syncAuthUI();
-        return;
-      }
 
       const { error } = await sbClient.auth.signInWithPassword({ email, password });
       if (error) {
@@ -972,18 +1018,6 @@
       const p2 = document.getElementById("confirmPassInput").value;
       if (p1 !== p2) {
         setMsg("passwordMsg", "Konfirmasi password baru tidak cocok.", true);
-        return;
-      }
-
-      if (IS_DEMO_AUTH) {
-        const list = getDemoUsers();
-        const idx = list.findIndex((u) => u.email === activeUserEmail);
-        if (idx !== -1) {
-          list[idx].password = p1;
-          saveDemoUsers(list);
-          setMsg("passwordMsg", "Password berhasil diperbarui.");
-          e.target.reset();
-        }
         return;
       }
 
@@ -1006,20 +1040,6 @@
       const password = document.getElementById("newAccPassword").value;
       const role = document.getElementById("newAccRole").value;
 
-      if (IS_DEMO_AUTH) {
-        const list = getDemoUsers();
-        if (list.some((u) => u.email === email)) {
-          setMsg("adminMsg", "Akun tersebut sudah terdaftar.", true);
-          return;
-        }
-        list.push({ email, password, role });
-        saveDemoUsers(list);
-        setMsg("adminMsg", `Akun ${email} (${role}) berhasil dibuat.`);
-        e.target.reset();
-        await renderAccountsTable();
-        return;
-      }
-
       const { data, error } = await sbClient.functions.invoke("admin-create-user", {
         body: { email, password, role },
       });
@@ -1033,49 +1053,32 @@
     });
 
     async function logoutSession() {
-      if (IS_DEMO_AUTH) localStorage.removeItem(DEMO_SESSION_KEY);
-      else await sbClient.auth.signOut();
+      if (realtimeChannel) {
+        sbClient.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      await sbClient.auth.signOut();
       await syncAuthUI();
     }
 
     async function syncAuthUI() {
-      let sessionEmail = "";
-      let sessionRole = "operator";
-      let isLoggedIn = false;
-
-      if (IS_DEMO_AUTH) {
-        const raw = localStorage.getItem(DEMO_SESSION_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          isLoggedIn = true;
-          sessionEmail = parsed.email;
-          sessionRole = parsed.role || "operator";
-        }
-      } else {
-        const { data: { session } } = await sbClient.auth.getSession();
-        if (session) {
-          isLoggedIn = true;
-          sessionEmail = session.user.email;
-          const { data: prof } = await sbClient
-            .from("user_profiles")
-            .select("role")
-            .eq("id", session.user.id)
-            .maybeSingle();
-          sessionRole = prof?.role || "operator";
-        }
-      }
-
+      const { data: { session } } = await sbClient.auth.getSession();
       const authScreen = document.getElementById("authScreen");
       const dashboardApp = document.getElementById("dashboardApp");
 
-      if (!isLoggedIn) {
+      if (!session) {
         authScreen.classList.remove("hidden");
         dashboardApp.classList.add("hidden");
         return;
       }
 
-      activeUserEmail = sessionEmail;
-      activeUserRole = sessionRole;
+      activeUserEmail = session.user.email;
+      const { data: prof } = await sbClient
+        .from("user_profiles")
+        .select("role")
+        .eq("id", session.user.id)
+        .maybeSingle();
+      activeUserRole = prof?.role || "operator";
 
       authScreen.classList.add("hidden");
       dashboardApp.classList.remove("hidden");
@@ -1093,14 +1096,15 @@
 
       if (!chart) initChart();
       await loadDashboard();
+      subscribeRealtime();
     }
 
     syncAuthUI();
     setInterval(() => {
-      if (!document.getElementById("dashboardApp").classList.contains("hidden")) {
+      if (!document.getElementById("dashboardApp").classList.contains("hidden") && !isBusyAction) {
         loadDashboard();
       }
-    }, 3000);
+    }, 2000);
   </script>
 </body>
 </html>
