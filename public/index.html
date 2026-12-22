@@ -24,8 +24,8 @@
     body.theme-bright {
       background-color: #eef7f0;
       background-image:
-        radial-gradient(circle at 12% 10%, rgba(163, 230, 53, 0.22), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(52, 211, 153, 0.22), transparent 45%),
+        radial-gradient(circle at 12% 10%, rgba(163, 230, 53, 0.24), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(52, 211, 153, 0.24), transparent 45%),
         linear-gradient(180deg, rgba(244, 250, 246, 0.92) 0%, rgba(232, 245, 236, 0.96) 100%),
         url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80");
       background-size: cover, cover, cover, cover;
@@ -53,15 +53,15 @@
     }
 
     body.theme-bright .glass-card {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.89);
       border: 1px solid rgba(16, 185, 129, 0.24);
       box-shadow: 0 12px 30px -14px rgba(6, 78, 59, 0.18);
     }
   </style>
 </head>
 <body class="theme-bright min-h-screen antialiased selection:bg-emerald-500/30">
-  <!-- ================= TOPBAR NAVIGASI (LANDING / PREVIEW / LOGIN / DASHBOARD) ================= -->
-  <nav class="sticky top-0 z-40 border-b border-emerald-500/20 bg-emerald-950/75 text-emerald-50 backdrop-blur-md">
+  <!-- ================= TOPBAR NAVIGASI ================= -->
+  <nav class="sticky top-0 z-40 border-b border-emerald-500/20 bg-emerald-950/80 text-emerald-50 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
       <button type="button" onclick="showView('landing')" class="flex items-center gap-2.5 text-left cursor-pointer min-w-0">
         <div class="w-8 h-8 rounded-lg bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
@@ -89,22 +89,23 @@
     </div>
   </nav>
 
-  <!-- ================= LANDING PAGE KAMPUNG MARKISA & UTPAS ================= -->
+  <!-- ================= LANDING PAGE INTERAKTIF KAMPUNG MARKISA ================= -->
   <main id="landingView" class="max-w-6xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 space-y-6">
+    <!-- Hero -->
     <section class="glass-card rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
       <div class="lg:col-span-7 space-y-4">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-semibold">
-          <span>Profil Kawasan</span>
+          <span>Karawaci, Kota Tangerang</span>
           <span>•</span>
-          <span>Inisiatif Mahasiswa TI UTPAS</span>
+          <span>Mahasiswa TI UTPAS</span>
         </div>
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-          Smart Irrigation <span class="text-emerald-500">Kampung Markisa</span>
+          Kampung Markisa &amp; <span class="text-emerald-500">Smart Irrigation</span>
         </h1>
         <p class="text-sm sm:text-base opacity-85 leading-relaxed">
-          Halaman pengenalan Kampung Markisa sebelum masuk ke portal login dan kontrol IoT. Sistem ini memadukan
-          pemantauan kelembapan 3 plot markisa, sensor suhu-kelembapan udara DHT22, serta kontrol pompa dan kran
-          dengan interlock keamanan 1 plot aktif per sesi.
+          Berlokasi di Jl. KS. Tubun No. 17, Pasar Baru, Karawaci, Kota Tangerang, Kampung Markisa tumbuh dari
+          gerakan warga menata lingkungan menjadi kawasan tematik berbasis budidaya dan olahan markisa. Portal ini
+          memperkenalkan profil kampung secara interaktif sebelum mengarahkan operator ke login dan kontrol IoT.
         </p>
         <div class="flex flex-wrap items-center gap-3 pt-1">
           <button type="button" onclick="showView('login')" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition cursor-pointer">
@@ -118,41 +119,135 @@
 
       <div class="lg:col-span-5 grid grid-cols-2 gap-3">
         <div class="rounded-2xl bg-emerald-950 text-emerald-50 p-4 space-y-1 border border-emerald-400/25">
-          <p class="text-xs text-emerald-300 font-semibold">Pemetaan Sensor</p>
-          <p class="text-2xl font-extrabold">3 Plot</p>
-          <p class="text-[11px] text-emerald-200/80">GPIO 35, 39, 34 • DHT22 GPIO 32</p>
+          <p class="text-xs text-emerald-300 font-semibold">Titik Awal Gerakan</p>
+          <p class="text-2xl font-extrabold">2016</p>
+          <p class="text-[11px] text-emerald-200/80">Pembenahan lingkungan &amp; PHBS</p>
         </div>
         <div class="rounded-2xl bg-lime-500/20 border border-lime-500/35 p-4 space-y-1">
-          <p class="text-xs font-bold">Interlock Aktuator</p>
-          <p class="text-2xl font-extrabold">1 Kran</p>
-          <p class="text-[11px] opacity-80">Pompa IN1 (25) • Kran IN2–IN4</p>
+          <p class="text-xs font-bold">Pengembangan Wisata</p>
+          <p class="text-2xl font-extrabold">2018</p>
+          <p class="text-[11px] opacity-80">Edukasi &amp; produk olahan warga</p>
         </div>
         <div class="glass-card rounded-2xl p-4 col-span-2 space-y-1">
-          <p class="text-xs font-bold text-emerald-600">Sinkronisasi Data</p>
+          <p class="text-xs font-bold text-emerald-600">Integrasi IoT 3 Plot</p>
           <p class="text-xs sm:text-sm opacity-85">
-            Jalur eks Plot 4 telah dikonsolidasikan ke Plot 1 (<code>soil_plot_1</code>) dengan <em>carry-forward</em> grafik agar riwayat tetap stabil saat alat offline.
+            Sensor tanah di <strong>GPIO 35</strong> (konsolidasi eks Plot 4), <strong>GPIO 39</strong>, dan <strong>GPIO 34</strong>,
+            DHT22 di <strong>GPIO 32</strong>, pompa <strong>IN1 (GPIO 25)</strong>, serta kran <strong>IN2–IN4</strong>.
           </p>
         </div>
       </div>
     </section>
 
+    <!-- Tab Eksplorasi Interaktif Kampung Markisa -->
+    <section class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-emerald-500/15 pb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">Eksplorasi Interaktif Kampung Markisa</h2>
+          <p class="text-xs sm:text-sm opacity-75">Pilih topik untuk melihat cerita, linimasa, atau simulasi plot.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-tab="profil" onclick="switchMarkisaTab('profil')" class="markisa-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer">Profil &amp; Lokasi</button>
+          <button type="button" data-tab="timeline" onclick="switchMarkisaTab('timeline')" class="markisa-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-950/10 hover:bg-emerald-950/20 cursor-pointer">Linimasa</button>
+          <button type="button" data-tab="ekonomi" onclick="switchMarkisaTab('ekonomi')" class="markisa-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-950/10 hover:bg-emerald-950/20 cursor-pointer">Potensi &amp; Edukasi</button>
+          <button type="button" data-tab="simulasi" onclick="switchMarkisaTab('simulasi')" class="markisa-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-950/10 hover:bg-emerald-950/20 cursor-pointer">Simulasi 3 Plot</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Profil -->
+      <div id="tab-profil" class="markisa-panel grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-2xl p-4 bg-emerald-500/10 border border-emerald-500/20 space-y-2">
+          <h3 class="font-bold text-sm">Latar Belakang &amp; Identitas</h3>
+          <p class="text-xs sm:text-sm opacity-85 leading-relaxed">
+            Kampung Markisa di Karawaci, Kota Tangerang menjadi rujukan kisah partisipasi warga: mengubah area yang
+            sebelumnya bermasalah dengan sampah dan sanitasi menjadi ruang publik hijau yang terawat.
+          </p>
+          <ul class="text-xs opacity-80 space-y-1 pt-1">
+            <li>• Alamat: Jl. KS. Tubun No. 17, Pasar Baru, Karawaci, Kota Tangerang</li>
+            <li>• Fokus: Penghijauan lorong, edukasi lingkungan, dan pemberdayaan warga</li>
+          </ul>
+        </div>
+        <div class="rounded-2xl p-4 bg-lime-500/10 border border-lime-500/20 space-y-2">
+          <h3 class="font-bold text-sm">Mengapa Dipasangkan dengan Smart Irrigation?</h3>
+          <p class="text-xs sm:text-sm opacity-85 leading-relaxed">
+            Saat tanaman merambat dan pot/plot tersebar di jalur warga, penyiraman manual sering tidak merata.
+            Sistem IoT membantu menjaga kelembapan tanah di rentang target dengan interlock 1 kran aktif agar
+            tekanan air tetap stabil.
+          </p>
+          <button type="button" onclick="showView('login')" class="mt-2 inline-flex items-center px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer">
+            Lanjut ke Login Operator →
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Linimasa Interaktif -->
+      <div id="tab-timeline" class="markisa-panel hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" onclick="selectMilestone(0)" class="milestone-btn rounded-2xl p-4 text-left border border-emerald-500/35 bg-emerald-500/15 cursor-pointer">
+            <p class="text-xs font-bold text-emerald-600">Tahap 1 • 2016</p>
+            <p class="font-bold text-sm mt-0.5">Gerakan Bersih &amp; PHBS</p>
+          </button>
+          <button type="button" onclick="selectMilestone(1)" class="milestone-btn rounded-2xl p-4 text-left border border-emerald-500/20 bg-emerald-950/5 cursor-pointer">
+            <p class="text-xs font-bold opacity-75">Tahap 2 • 2018</p>
+            <p class="font-bold text-sm mt-0.5">Kampung Tematik &amp; Olahan</p>
+          </button>
+          <button type="button" onclick="selectMilestone(2)" class="milestone-btn rounded-2xl p-4 text-left border border-emerald-500/20 bg-emerald-950/5 cursor-pointer">
+            <p class="text-xs font-bold opacity-75">Tahap 3 • Sekarang</p>
+            <p class="font-bold text-sm mt-0.5">Pemantauan IoT Terpadu</p>
+          </button>
+        </div>
+        <div id="milestoneDetail" class="rounded-2xl p-4 bg-emerald-950/10 border border-emerald-500/20 text-xs sm:text-sm leading-relaxed"></div>
+      </div>
+
+      <!-- Tab 3: Potensi & Edukasi -->
+      <div id="tab-ekonomi" class="markisa-panel hidden grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div class="rounded-2xl p-4 border border-emerald-500/20 space-y-1.5">
+          <p class="text-xs font-bold text-emerald-600">Produk Lokal</p>
+          <h3 class="font-bold text-sm">Olahan &amp; Minuman Markisa</h3>
+          <p class="text-xs opacity-80">Hasil panen dimanfaatkan sebagai daya tarik kuliner dan suvenir warga.</p>
+        </div>
+        <div class="rounded-2xl p-4 border border-emerald-500/20 space-y-1.5">
+          <p class="text-xs font-bold text-emerald-600">Wisata Edukasi</p>
+          <h3 class="font-bold text-sm">Belajar Lingkungan Kota</h3>
+          <p class="text-xs opacity-80">Cocok untuk kunjungan pelajar, komunitas, dan studi kasus pengelolaan sampah.</p>
+        </div>
+        <div class="rounded-2xl p-4 border border-emerald-500/20 space-y-1.5">
+          <p class="text-xs font-bold text-emerald-600">Kolaborasi Kampus</p>
+          <h3 class="font-bold text-sm">Mahasiswa TI UTPAS</h3>
+          <p class="text-xs opacity-80">Dokumentasi telemetri, interlock kontrol, dan antarmuka pemantauan warga.</p>
+        </div>
+      </div>
+
+      <!-- Tab 4: Simulator Interaktif 3 Plot -->
+      <div id="tab-simulasi" class="markisa-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs sm:text-sm opacity-80">Uji simulasi kelembapan 3 plot &amp; aturan interlock 1 kran aktif sebelum masuk ke dashboard.</p>
+          <button type="button" onclick="resetSimPlots()" class="px-3 py-1.5 rounded-xl bg-emerald-950/15 hover:bg-emerald-950/25 text-xs font-semibold cursor-pointer">
+            Reset Simulasi
+          </button>
+        </div>
+        <div id="simPlotsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+        <p id="simInterlockNote" class="text-xs font-semibold text-emerald-600"></p>
+      </div>
+    </section>
+
+    <!-- Ringkasan Fitur & Kredit UTPAS -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <div class="glass-card rounded-2xl p-5 space-y-2">
-        <h2 class="text-base font-bold">1. Konteks Kampung Markisa</h2>
+        <h2 class="text-base font-bold">1. Konsolidasi Sensor</h2>
         <p class="text-xs sm:text-sm opacity-80 leading-relaxed">
-          Mendukung efisiensi penyiraman budidaya markisa melalui pembacaan kelembapan tanah berkala dan pemantauan iklim mikro.
+          Data eks Plot 4 dipindahkan ke Plot 1 (<code>soil_plot_1</code>) agar grafik dan kartu tetap sinkron.
         </p>
       </div>
       <div class="glass-card rounded-2xl p-5 space-y-2">
-        <h2 class="text-base font-bold">2. Mode AUTO &amp; MANUAL</h2>
+        <h2 class="text-base font-bold">2. Keamanan Interlock</h2>
         <p class="text-xs sm:text-sm opacity-80 leading-relaxed">
-          Mode AUTO mengikuti ambang batas kelembapan, sedangkan Mode MANUAL mewajibkan validasi operator dan mengunci plot lain.
+          Mode MANUAL meminta validasi operator dan mengunci kran plot lain di seluruh perangkat.
         </p>
       </div>
       <div class="glass-card rounded-2xl p-5 space-y-2">
         <h2 class="text-base font-bold">3. Kredit Singkat UTPAS</h2>
         <p class="text-xs sm:text-sm opacity-80 leading-relaxed">
-          Dikembangkan oleh mahasiswa Teknologi Informasi UTPAS sebagai dokumentasi teknis dan prototipe kendali irigasi.
+          Dikembangkan oleh mahasiswa Teknologi Informasi UTPAS untuk pengenalan Kampung Markisa &amp; kontrol IoT.
         </p>
       </div>
     </section>
@@ -248,7 +343,6 @@
       <strong>Sinkronisasi Database Gagal:</strong> <span id="dbSyncWarningText"></span>
     </div>
 
-    <!-- Header -->
     <header class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-emerald-400 shrink-0">
@@ -289,7 +383,6 @@
       </div>
     </header>
 
-    <!-- Panel Ganti Password -->
     <section id="passwordSection" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="font-semibold text-sm sm:text-base">Ganti Password Akun</h2>
@@ -313,7 +406,6 @@
       <p id="passwordMsg" class="text-xs font-medium min-h-[1rem]"></p>
     </section>
 
-    <!-- Panel Kelola Akun (Khusus Admin) -->
     <section id="adminSection" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -362,7 +454,6 @@
       </div>
     </section>
 
-    <!-- Panel Kontrol Utama -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between">
@@ -427,7 +518,6 @@
       </div>
     </section>
 
-    <!-- Suhu & Kelembapan Ruangan (DHT22) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
       <div class="glass-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
         <div>
@@ -435,9 +525,7 @@
           <p id="roomTempVal" class="text-2xl sm:text-3xl font-extrabold text-emerald-500 mt-1">-- °C</p>
           <p id="roomTempSub" class="text-xs opacity-65 mt-0.5">Sensor GPIO 32 • Menunggu sensor terpasang</p>
         </div>
-        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/25 text-xs font-semibold">
-          DHT22
-        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/25 text-xs font-semibold">DHT22</span>
       </div>
 
       <div class="glass-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
@@ -446,13 +534,10 @@
           <p id="roomHumidityVal" class="text-2xl sm:text-3xl font-extrabold text-sky-500 mt-1">-- % RH</p>
           <p id="roomHumiditySub" class="text-xs opacity-65 mt-0.5">Sensor GPIO 32 • Menunggu sensor terpasang</p>
         </div>
-        <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/25 text-xs font-semibold">
-          % RH
-        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/25 text-xs font-semibold">% RH</span>
       </div>
     </section>
 
-    <!-- Kartu Plot -->
     <section class="space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
@@ -466,7 +551,6 @@
       <div id="plotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"></div>
     </section>
 
-    <!-- Grafik Telemetri -->
     <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="font-semibold text-sm sm:text-base">Grafik Kelembapan Tanah Real-Time (%)</h2>
@@ -491,6 +575,87 @@
     let activeUserRole = "operator";
     let realtimeChannel = null;
     let isBusyAction = false;
+
+    const milestones = [
+      "2016 — Titik balik lingkungan: warga mulai membersihkan tumpukan sampah dan menata sanitasi/PHBS agar lingkungan kembali layak huni.",
+      "2018 — Pengembangan kawasan tematik: tanaman markisa dan produk olahan warga mulai dikenal sebagai wisata edukasi di Kota Tangerang.",
+      "Sekarang — Integrasi IoT: 3 plot terhubung dengan pemantauan kelembapan (soil_plot_1..3), DHT22, dan interlock 1 kran aktif."
+    ];
+
+    let simPlots = [
+      { id: 1, name: "Plot 1 (GPIO 35)", moisture: 30, valveOpen: false },
+      { id: 2, name: "Plot 2 (GPIO 39)", moisture: 58, valveOpen: false },
+      { id: 3, name: "Plot 3 (GPIO 34)", moisture: 64, valveOpen: false },
+    ];
+
+    function switchMarkisaTab(tab) {
+      document.querySelectorAll(".markisa-panel").forEach((el) => el.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+      document.querySelectorAll(".markisa-tab").forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? "markisa-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer"
+          : "markisa-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-950/10 hover:bg-emerald-950/20 cursor-pointer";
+      });
+    }
+
+    function selectMilestone(idx) {
+      document.querySelectorAll(".milestone-btn").forEach((btn, i) => {
+        btn.className = i === idx
+          ? "milestone-btn rounded-2xl p-4 text-left border border-emerald-500/45 bg-emerald-500/15 cursor-pointer"
+          : "milestone-btn rounded-2xl p-4 text-left border border-emerald-500/20 bg-emerald-950/5 cursor-pointer";
+      });
+      document.getElementById("milestoneDetail").textContent = milestones[idx];
+    }
+
+    function renderSimPlots() {
+      const active = simPlots.find((p) => p.valveOpen);
+      document.getElementById("simPlotsGrid").innerHTML = simPlots.map((p) => {
+        const locked = Boolean(active && active.id !== p.id);
+        return `
+          <div class="rounded-2xl p-4 border border-emerald-500/25 bg-emerald-500/5 space-y-3">
+            <div class="flex items-center justify-between">
+              <strong class="text-sm">${p.name}</strong>
+              <span class="text-sm font-extrabold text-emerald-600">${p.moisture}%</span>
+            </div>
+            <input type="range" min="0" max="100" value="${p.moisture}" oninput="updateSimMoisture(${p.id}, this.value)" class="w-full accent-emerald-600 cursor-pointer" />
+            <div class="flex items-center justify-between text-xs">
+              <span>Status: <strong>${p.valveOpen ? "MENYIRAM" : (locked ? "TERKUNCI" : "SIAGA")}</strong></span>
+              <button type="button" ${locked ? "disabled" : ""} onclick="toggleSimValve(${p.id})"
+                class="px-3 py-1 rounded-lg font-semibold ${locked ? "opacity-40 cursor-not-allowed bg-emerald-950/20" : (p.valveOpen ? "bg-sky-600 text-white cursor-pointer" : "bg-emerald-600 text-white cursor-pointer")}">
+                ${p.valveOpen ? "Tutup Kran" : "Buka Kran"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("simInterlockNote").textContent = active
+        ? `Interlock aktif: ${active.name} sedang menyiram, plot lain terkunci.`
+        : "Interlock siaga: hanya 1 plot yang dapat menyiram dalam satu waktu.";
+    }
+
+    function updateSimMoisture(id, val) {
+      const target = simPlots.find((p) => p.id === id);
+      if (target) target.moisture = Number(val);
+      renderSimPlots();
+    }
+
+    function toggleSimValve(id) {
+      const target = simPlots.find((p) => p.id === id);
+      if (!target) return;
+      const next = !target.valveOpen;
+      simPlots = simPlots.map((p) => ({ ...p, valveOpen: p.id === id ? next : false }));
+      renderSimPlots();
+    }
+
+    function resetSimPlots() {
+      simPlots = [
+        { id: 1, name: "Plot 1 (GPIO 35)", moisture: 30, valveOpen: false },
+        { id: 2, name: "Plot 2 (GPIO 39)", moisture: 58, valveOpen: false },
+        { id: 3, name: "Plot 3 (GPIO 34)", moisture: 64, valveOpen: false },
+      ];
+      renderSimPlots();
+    }
 
     function toggleTheme() {
       const body = document.body;
@@ -518,9 +683,7 @@
       return clean.includes("@") ? clean : `${clean}@${AUTH_DOMAIN}`;
     }
 
-    function toggleSection(id) {
-      document.getElementById(id).classList.toggle("hidden");
-    }
+    function toggleSection(id) { document.getElementById(id).classList.toggle("hidden"); }
 
     function setMsg(elId, text, isErr = false) {
       const el = document.getElementById(elId);
@@ -538,28 +701,13 @@
 
     function showDbWarning(text) {
       const box = document.getElementById("dbSyncWarning");
-      const span = document.getElementById("dbSyncWarningText");
-      if (text) {
-        span.textContent = text;
-        box.classList.remove("hidden");
-      } else {
-        box.classList.add("hidden");
-      }
+      document.getElementById("dbSyncWarningText").textContent = text || "";
+      box.classList.toggle("hidden", !text);
     }
 
     function getDefaultStandby() {
       return {
-        device: {
-          id: 1,
-          last_seen: null,
-          operation_mode: "AUTO",
-          is_pump_on: false,
-          pump_manual_cmd: false,
-          fault_lockout: false,
-          room_temp_c: null,
-          room_humidity_rh: null,
-          updated_by: null,
-        },
+        device: { id: 1, last_seen: null, operation_mode: "AUTO", is_pump_on: false, pump_manual_cmd: false, fault_lockout: false, room_temp_c: null, room_humidity_rh: null, updated_by: null },
         plots: [
           { id: 1, plot_name: "Plot 1 - Markisa Utara", gpio_sensor: 35, gpio_valve: 26, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
           { id: 2, plot_name: "Plot 2 - Markisa Tengah", gpio_sensor: 39, gpio_valve: 27, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
@@ -572,17 +720,7 @@
     function getStaticSampleData() {
       const now = Date.now();
       return {
-        device: {
-          id: 1,
-          last_seen: new Date(now - 12000).toISOString(),
-          operation_mode: "AUTO",
-          is_pump_on: false,
-          pump_manual_cmd: false,
-          fault_lockout: false,
-          room_temp_c: 29.4,
-          room_humidity_rh: 74.0,
-          updated_by: "preview-statis",
-        },
+        device: { id: 1, last_seen: new Date(now - 12000).toISOString(), operation_mode: "AUTO", is_pump_on: false, pump_manual_cmd: false, fault_lockout: false, room_temp_c: 29.4, room_humidity_rh: 74.0, updated_by: "preview-statis" },
         plots: [
           { id: 1, plot_name: "Plot 1 - Markisa Utara", gpio_sensor: 35, gpio_valve: 26, current_moisture: 58, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 2140, is_valve_open: false, manual_override_cmd: false, updated_by: null },
           { id: 2, plot_name: "Plot 2 - Markisa Tengah", gpio_sensor: 39, gpio_valve: 27, current_moisture: 64, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 2020, is_valve_open: false, manual_override_cmd: false, updated_by: null },
@@ -613,9 +751,7 @@
     function initChart() {
       const ctx = document.getElementById("moistureChart").getContext("2d");
       const isMobile = window.innerWidth < 640;
-      const isBright = document.body.classList.contains("theme-bright");
-      const tickColor = isBright ? "#064e3b" : "#a7f3d0";
-
+      const tickColor = document.body.classList.contains("theme-bright") ? "#064e3b" : "#a7f3d0";
       chart = new Chart(ctx, {
         type: "line",
         data: {
@@ -630,22 +766,10 @@
           responsive: true,
           maintainAspectRatio: false,
           scales: {
-            y: {
-              min: 0,
-              max: 100,
-              ticks: { color: tickColor, font: { size: isMobile ? 10 : 12 } },
-              grid: { color: "rgba(134, 239, 172, 0.14)" },
-            },
-            x: {
-              ticks: { color: tickColor, maxTicksLimit: isMobile ? 5 : 8, font: { size: isMobile ? 10 : 12 } },
-              grid: { color: "rgba(134, 239, 172, 0.10)" },
-            },
+            y: { min: 0, max: 100, ticks: { color: tickColor, font: { size: isMobile ? 10 : 12 } }, grid: { color: "rgba(134, 239, 172, 0.14)" } },
+            x: { ticks: { color: tickColor, maxTicksLimit: isMobile ? 5 : 8, font: { size: isMobile ? 10 : 12 } }, grid: { color: "rgba(134, 239, 172, 0.10)" } },
           },
-          plugins: {
-            legend: {
-              labels: { color: tickColor, boxWidth: isMobile ? 12 : 24, font: { size: isMobile ? 11 : 12 } },
-            },
-          },
+          plugins: { legend: { labels: { color: tickColor, boxWidth: isMobile ? 12 : 24, font: { size: isMobile ? 11 : 12 } } } },
         },
       });
     }
@@ -653,50 +777,29 @@
     function enforceSingleActiveInterlock(data) {
       const dev = data.device || {};
       const plots = (data.plots || []).map((p) => ({ ...p }));
-      const mode = dev.operation_mode || "AUTO";
-
-      if (mode === "AUTO") {
+      if ((dev.operation_mode || "AUTO") === "AUTO") {
         let activeFound = false;
-        plots.forEach((p) => {
-          if (p.is_valve_open) {
-            if (!activeFound) activeFound = true;
-            else p.is_valve_open = false;
-          }
-          p.manual_override_cmd = false;
-        });
+        plots.forEach((p) => { if (p.is_valve_open) { if (!activeFound) activeFound = true; else p.is_valve_open = false; } p.manual_override_cmd = false; });
       } else {
         let manualFound = false;
-        plots.forEach((p) => {
-          if (p.manual_override_cmd || p.is_valve_open) {
-            if (!manualFound) {
-              manualFound = true;
-              p.manual_override_cmd = true;
-              p.is_valve_open = true;
-            } else {
-              p.manual_override_cmd = false;
-              p.is_valve_open = false;
-            }
-          }
-        });
+        plots.forEach((p) => { if (p.manual_override_cmd || p.is_valve_open) { if (!manualFound) { manualFound = true; p.manual_override_cmd = true; p.is_valve_open = true; } else { p.manual_override_cmd = false; p.is_valve_open = false; } } });
       }
       return { ...data, device: dev, plots };
     }
 
-    function pickLogMoisture(log, plotIndex) {
+    function pickLogMoisture(log, idx) {
       if (!log) return null;
-      if (plotIndex === 0) return log.soil_plot_1 ?? log.plot_1_moisture ?? log.soil_plot_4 ?? null;
-      if (plotIndex === 1) return log.soil_plot_2 ?? log.plot_2_moisture ?? null;
+      if (idx === 0) return log.soil_plot_1 ?? log.plot_1_moisture ?? log.soil_plot_4 ?? null;
+      if (idx === 1) return log.soil_plot_2 ?? log.plot_2_moisture ?? null;
       return log.soil_plot_3 ?? log.plot_3_moisture ?? null;
     }
 
-    function buildSeriesWithCarryForward(logs, plotIndex) {
-      let lastValid = null;
+    function buildSeriesWithCarryForward(logs, idx) {
+      let last = null;
       return logs.map((l) => {
-        const raw = pickLogMoisture(l, plotIndex);
-        if (raw !== null && raw !== undefined && !Number.isNaN(Number(raw))) {
-          lastValid = Number(raw);
-        }
-        return lastValid;
+        const raw = pickLogMoisture(l, idx);
+        if (raw !== null && raw !== undefined && !Number.isNaN(Number(raw))) last = Number(raw);
+        return last;
       });
     }
 
@@ -708,18 +811,10 @@
           sbClient.from("soil_plots").select("*").in("id", [1, 2, 3]).order("id", { ascending: true }),
           sbClient.from("telemetry_logs").select("*").order("recorded_at", { ascending: false }).limit(30),
         ]);
-        if (devErr) throw devErr;
-        if (plotsErr) throw plotsErr;
-        if (logsErr) throw logsErr;
-
+        if (devErr || plotsErr || logsErr) throw (devErr || plotsErr || logsErr);
         showDbWarning("");
         const fallback = getDefaultStandby();
-        const orderedLogs = logs ? [...logs].reverse() : [];
-        renderUI({
-          device: dev || fallback.device,
-          plots: plots && plots.length ? plots : fallback.plots,
-          logs: orderedLogs,
-        });
+        renderUI({ device: dev || fallback.device, plots: plots?.length ? plots : fallback.plots, logs: logs ? [...logs].reverse() : [] });
       } catch (err) {
         showDbWarning(`Gagal membaca database Supabase (${err.message}).`);
         if (!currentState.device) renderUI(getDefaultStandby());
@@ -728,8 +823,7 @@
 
     function subscribeRealtime() {
       if (realtimeChannel) sbClient.removeChannel(realtimeChannel);
-      realtimeChannel = sbClient
-        .channel("markisa-live-sync")
+      realtimeChannel = sbClient.channel("markisa-live-sync")
         .on("postgres_changes", { event: "*", schema: "public", table: "device_status" }, loadDashboard)
         .on("postgres_changes", { event: "*", schema: "public", table: "soil_plots" }, loadDashboard)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "telemetry_logs" }, loadDashboard)
@@ -739,20 +833,18 @@
     async function requestModeChange(mode) {
       if (isStaticPreview) { showFeedback(`Preview statis: simulasi pindah ke ${mode}.`); return; }
       if (isBusyAction) return;
-      const currentMode = (currentState.device && currentState.device.operation_mode) || "AUTO";
-
+      const currentMode = currentState.device?.operation_mode || "AUTO";
       if (mode === "AUTO") {
         isBusyAction = true;
         try {
           await sbClient.from("device_status").upsert({ id: 1, operation_mode: "AUTO", is_pump_on: false, pump_manual_cmd: false, updated_by: activeUserEmail });
           await sbClient.from("soil_plots").update({ manual_override_cmd: false, is_valve_open: false, updated_by: activeUserEmail }).in("id", [1, 2, 3]);
-          showFeedback("Mode diubah ke AUTO (semua kran manual dimatikan & tersinkron).");
+          showFeedback("Mode diubah ke AUTO.");
           await loadDashboard();
         } finally { isBusyAction = false; }
         return;
       }
-
-      if (currentMode === "MANUAL") { showFeedback("Sistem sudah berada di Mode MANUAL."); return; }
+      if (currentMode === "MANUAL") { showFeedback("Sudah di Mode MANUAL."); return; }
       document.getElementById("modalUserEmail").textContent = `${activeUserEmail} (${activeUserRole.toUpperCase()})`;
       document.getElementById("manualConfirmCheck").checked = false;
       document.getElementById("manualModalErr").textContent = "";
@@ -773,34 +865,26 @@
     }
 
     async function togglePumpManual() {
-      if (isStaticPreview) { showFeedback("Preview statis: toggle pompa tidak disimpan."); return; }
-      if ((currentState.device?.operation_mode || "AUTO") !== "MANUAL") {
-        showFeedback("Pindah ke Mode MANUAL terlebih dahulu untuk mengontrol pompa manual.", true);
-        return;
-      }
-      const nextCmd = !(currentState.device && currentState.device.pump_manual_cmd);
-      await sbClient.from("device_status").upsert({ id: 1, pump_manual_cmd: nextCmd, is_pump_on: nextCmd, updated_by: activeUserEmail });
-      showFeedback(`Pompa utama ${nextCmd ? "DINYALAKAN" : "DIMATIKAN"} oleh ${activeUserEmail}.`);
+      if (isStaticPreview) { showFeedback("Preview statis: toggle pompa."); return; }
+      if ((currentState.device?.operation_mode || "AUTO") !== "MANUAL") { showFeedback("Aktifkan Mode MANUAL terlebih dahulu.", true); return; }
+      const next = !currentState.device?.pump_manual_cmd;
+      await sbClient.from("device_status").upsert({ id: 1, pump_manual_cmd: next, is_pump_on: next, updated_by: activeUserEmail });
       await loadDashboard();
     }
 
     async function resetLockout() {
       if (isStaticPreview) { showFeedback("Preview statis: reset lockout."); return; }
       await sbClient.from("device_status").upsert({ id: 1, fault_lockout: false, updated_by: activeUserEmail });
-      showFeedback("Lockout berhasil direset.");
       await loadDashboard();
     }
 
     async function saveThresholds() {
       const minVal = Number(document.getElementById("minThrInput").value);
       const maxVal = Number(document.getElementById("maxThrInput").value);
-      if (minVal >= maxVal || minVal < 0 || maxVal > 100) {
-        showFeedback("Batas minimal harus lebih kecil dari batas maksimal (0–100%).", true);
-        return;
-      }
-      if (isStaticPreview) { showFeedback(`Preview statis: threshold ${minVal}%–${maxVal}%.`); return; }
+      if (minVal >= maxVal || minVal < 0 || maxVal > 100) { showFeedback("Minimal harus < maksimal (0–100%).", true); return; }
+      if (isStaticPreview) { showFeedback(`Preview statis: ${minVal}%–${maxVal}%.`); return; }
       await sbClient.from("soil_plots").update({ min_moisture_threshold: minVal, max_moisture_threshold: maxVal, updated_by: activeUserEmail }).in("id", [1, 2, 3]);
-      showFeedback(`Threshold tersinkron (${minVal}% - ${maxVal}%).`);
+      showFeedback("Threshold tersimpan.");
       await loadDashboard();
     }
 
@@ -813,24 +897,17 @@
           sbClient.from("device_status").select("*").eq("id", 1).single(),
           sbClient.from("soil_plots").select("*").in("id", [1, 2, 3]).order("id", { ascending: true }),
         ]);
-        if ((freshDev?.operation_mode || "AUTO") !== "MANUAL") {
-          showFeedback("Kran hanya bisa dikontrol manual saat Mode MANUAL aktif.", true);
-          return;
-        }
+        if ((freshDev?.operation_mode || "AUTO") !== "MANUAL") { showFeedback("Kran hanya bisa dikontrol saat Mode MANUAL.", true); return; }
         const target = freshPlots.find((p) => p.id === plotId);
         if (!target) return;
-        const nextOverride = !target.manual_override_cmd;
-        if (nextOverride) {
+        const next = !target.manual_override_cmd;
+        if (next) {
           const activeOther = freshPlots.find((p) => p.id !== plotId && (p.manual_override_cmd || p.is_valve_open));
-          if (activeOther) {
-            showFeedback(`Ditolak: ${activeOther.plot_name} sedang MENYALA!`, true);
-            return;
-          }
+          if (activeOther) { showFeedback(`Ditolak: ${activeOther.plot_name} sedang MENYALA!`, true); return; }
           await sbClient.from("soil_plots").update({ manual_override_cmd: false, is_valve_open: false }).neq("id", plotId);
         }
-        await sbClient.from("soil_plots").update({ manual_override_cmd: nextOverride, is_valve_open: nextOverride, updated_by: activeUserEmail }).eq("id", plotId);
-        await sbClient.from("device_status").update({ is_pump_on: nextOverride, pump_manual_cmd: nextOverride, updated_by: activeUserEmail }).eq("id", 1);
-        showFeedback(`${target.plot_name} ${nextOverride ? "DIBUKA" : "DITUTUP"} oleh ${activeUserEmail}.`);
+        await sbClient.from("soil_plots").update({ manual_override_cmd: next, is_valve_open: next, updated_by: activeUserEmail }).eq("id", plotId);
+        await sbClient.from("device_status").update({ is_pump_on: next, pump_manual_cmd: next, updated_by: activeUserEmail }).eq("id", 1);
         await loadDashboard();
       } finally { isBusyAction = false; }
     }
@@ -850,13 +927,9 @@
       document.getElementById("roomHumidityVal").textContent = dev.room_humidity_rh != null ? `${Number(dev.room_humidity_rh).toFixed(1)} % RH` : "-- % RH";
       document.getElementById("roomTempSub").textContent = isStaticPreview ? "Data contoh statis" : (isOnline ? "Sensor GPIO 32 • Terhubung" : "Sensor GPIO 32 • Menunggu / Offline");
       document.getElementById("roomHumiditySub").textContent = isStaticPreview ? "Data contoh statis" : (isOnline ? "Sensor GPIO 32 • Terhubung" : "Sensor GPIO 32 • Menunggu / Offline");
-
-      const badge = document.getElementById("deviceStatusBadge");
-      badge.textContent = isStaticPreview ? "PREVIEW STATIS" : (lastDate ? (isOnline ? "ESP32 ONLINE" : "ESP32 OFFLINE / STALE") : "Menunggu Sensor / ESP32");
+      document.getElementById("deviceStatusBadge").textContent = isStaticPreview ? "PREVIEW STATIS" : (lastDate ? (isOnline ? "ESP32 ONLINE" : "ESP32 OFFLINE / STALE") : "Menunggu Sensor / ESP32");
       document.getElementById("lastSeenText").textContent = lastDate ? `Update terakhir: ${lastDate.toLocaleTimeString("id-ID")}` : "Belum ada data sensor";
-
-      const mode = dev.operation_mode || "AUTO";
-      document.getElementById("modeBadge").textContent = mode;
+      document.getElementById("modeBadge").textContent = dev.operation_mode || "AUTO";
       document.getElementById("pumpStateText").textContent = `Status Fisik: ${dev.is_pump_on ? "MENYALA" : "MATI"} • Cmd Manual: ${dev.pump_manual_cmd ? "ON" : "OFF"}`;
 
       const lockoutBox = document.getElementById("lockoutBox");
@@ -869,17 +942,14 @@
       }
 
       const activePlot = plots.find((p) => p.is_valve_open || p.manual_override_cmd);
-      document.getElementById("interlockStatusPill").textContent = activePlot
-        ? `Interlock Aktif: ${activePlot.plot_name} MENYALA`
-        : "Interlock: Semua Kran Siaga";
+      document.getElementById("interlockStatusPill").textContent = activePlot ? `Interlock Aktif: ${activePlot.plot_name} MENYALA` : "Interlock: Semua Kran Siaga";
 
       document.getElementById("plotsGrid").innerHTML = plots.map((p, idx) => {
         const hasMoisture = p.current_moisture !== null && p.current_moisture !== undefined;
         const pct = hasMoisture ? Math.min(100, Math.max(0, Number(p.current_moisture) || 0)) : 0;
         const isLockedByOther = Boolean(activePlot && activePlot.id !== p.id);
-        const isBtnDisabled = !isStaticPreview && (mode !== "MANUAL" || isLockedByOther);
+        const isBtnDisabled = !isStaticPreview && ((dev.operation_mode || "AUTO") !== "MANUAL" || isLockedByOther);
         const relayLabel = idx === 0 ? "IN2" : idx === 1 ? "IN3" : "IN4";
-
         return `
           <div class="glass-card rounded-2xl p-4 space-y-3 ${p.is_valve_open ? "ring-2 ring-sky-400" : ""}">
             <div class="flex items-start justify-between gap-2">
@@ -899,13 +969,7 @@
             <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-emerald-400/15 text-xs">
               <span>Kran: <strong>${p.is_valve_open ? "TERBUKA" : "TERTUTUP"}</strong></span>
               <button onclick="togglePlotValve(${p.id})" ${isBtnDisabled ? "disabled" : ""}
-                class="min-h-[34px] px-3 py-1 rounded-lg border text-xs font-medium ${
-                  isBtnDisabled
-                    ? "opacity-45 cursor-not-allowed border-emerald-400/20"
-                    : p.manual_override_cmd
-                      ? "bg-sky-600 text-white border-sky-400 cursor-pointer"
-                      : "bg-emerald-900/80 text-emerald-100 border-emerald-400/30 cursor-pointer"
-                }">
+                class="min-h-[34px] px-3 py-1 rounded-lg border text-xs font-medium ${isBtnDisabled ? "opacity-45 cursor-not-allowed border-emerald-400/20" : (p.manual_override_cmd ? "bg-sky-600 text-white border-sky-400 cursor-pointer" : "bg-emerald-900/80 text-emerald-100 border-emerald-400/30 cursor-pointer")}">
                 Cmd: ${p.manual_override_cmd ? "BUKA" : "TUTUP"}
               </button>
             </div>
@@ -926,11 +990,7 @@
       if (activeUserRole !== "admin") return;
       const { data } = await sbClient.from("user_profiles").select("email, role").order("created_at");
       document.getElementById("accountsTableBody").innerHTML = (data || []).map((u) => `
-        <tr>
-          <td class="py-2 pr-4">${u.email}</td>
-          <td class="py-2 px-4 uppercase text-xs font-semibold">${u.role}</td>
-          <td class="py-2 pl-4 text-right text-xs opacity-70">Kontrol Penuh</td>
-        </tr>
+        <tr><td class="py-2 pr-4">${u.email}</td><td class="py-2 px-4 uppercase text-xs font-semibold">${u.role}</td><td class="py-2 pl-4 text-right text-xs opacity-70">Kontrol Penuh</td></tr>
       `).join("");
     }
 
@@ -996,6 +1056,8 @@
       subscribeRealtime();
     }
 
+    selectMilestone(0);
+    renderSimPlots();
     syncAuthUI(false);
     setInterval(() => {
       if (!isStaticPreview && !document.getElementById("dashboardApp").classList.contains("hidden") && !isBusyAction) {
