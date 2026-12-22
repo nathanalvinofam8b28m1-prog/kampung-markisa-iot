@@ -1,4 +1,5 @@
 require('dotenv').config();
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -12,9 +13,20 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
+const rootAssetsDir = path.join(__dirname, 'assets');
+const publicAssetsDir = path.join(__dirname, 'public', 'assets');
+
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Mount folder /assets agar foto depan.jpeg, kebun.jpg, dan jalan.jpg bisa diakses dari public/index.html
+if (fs.existsSync(rootAssetsDir)) {
+  app.use('/assets', express.static(rootAssetsDir));
+}
+if (fs.existsSync(publicAssetsDir)) {
+  app.use('/assets', express.static(publicAssetsDir));
+}
 
 app.post('/api/telemetry', async (req, res) => {
   const client = await pool.connect();
@@ -43,10 +55,10 @@ app.post('/api/telemetry', async (req, res) => {
       [device_id, mode, Boolean(pump_running), Boolean(lockout)]
     );
 
-    const moistureByPlot = [null, null, null, null, null];
+    const moistureByPlot = [null, null, null];
     for (const s of soil_sensors) {
       const idx = Number(s.sensor_id);
-      if (idx >= 1 && idx <= 5) {
+      if (idx >= 1 && idx <= 3) {
         moistureByPlot[idx - 1] = Number(s.moisture_pct);
       }
 
@@ -75,15 +87,13 @@ app.post('/api/telemetry', async (req, res) => {
 
     await client.query(
       `INSERT INTO telemetry_logs
-         (device_id, soil_plot_1, soil_plot_2, soil_plot_3, soil_plot_4, soil_plot_5, is_pump_on)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+         (device_id, soil_plot_1, soil_plot_2, soil_plot_3, is_pump_on)
+       VALUES ($1, $2, $3, $4, $5)`,
       [
         device_id,
         moistureByPlot[0],
         moistureByPlot[1],
         moistureByPlot[2],
-        moistureByPlot[3],
-        moistureByPlot[4],
         Boolean(pump_running),
       ]
     );
@@ -146,7 +156,7 @@ app.get('/api/dashboard', async (req, res) => {
     );
     const plotsRes = await pool.query('SELECT * FROM plots ORDER BY id ASC');
     const logsRes = await pool.query(
-      `SELECT id, recorded_at, soil_plot_1, soil_plot_2, soil_plot_3, soil_plot_4, soil_plot_5, is_pump_on
+      `SELECT id, recorded_at, soil_plot_1, soil_plot_2, soil_plot_3, is_pump_on
        FROM telemetry_logs
        WHERE device_id = $1
        ORDER BY recorded_at DESC
@@ -166,6 +176,7 @@ app.get('/api/dashboard', async (req, res) => {
 });
 
 app.post('/api/config', async (req, res) => {
+  const client = await pool.connect();
   try {
     const {
       operation_mode,
@@ -176,29 +187,31 @@ app.post('/api/config', async (req, res) => {
       plot_overrides = [],
     } = req.body;
 
+    await client.query('BEGIN');
+
     if (operation_mode) {
-      await pool.query(
+      await client.query(
         'UPDATE device_state SET operation_mode = $1 WHERE device_id = $2',
         [operation_mode, DEVICE_ID]
       );
     }
 
     if (typeof pump_manual_cmd === 'boolean') {
-      await pool.query(
+      await client.query(
         'UPDATE device_state SET pump_manual_cmd = $1 WHERE device_id = $2',
         [pump_manual_cmd, DEVICE_ID]
       );
     }
 
     if (reset_lockout === true) {
-      await pool.query(
+      await client.query(
         'UPDATE device_state SET fault_lockout = FALSE WHERE device_id = $1',
         [DEVICE_ID]
       );
     }
 
     if (min_moisture_threshold !== undefined || max_moisture_threshold !== undefined) {
-      await pool.query(
+      await client.query(
         `UPDATE plots
          SET min_moisture_threshold = COALESCE($1, min_moisture_threshold),
              max_moisture_threshold = COALESCE($2, max_moisture_threshold),
@@ -207,19 +220,38 @@ app.post('/api/config', async (req, res) => {
       );
     }
 
-    for (const item of plot_overrides) {
-      await pool.query(
-        `UPDATE plots
-         SET manual_override_cmd = $1, updated_at = NOW()
-         WHERE id = $2`,
-        [Boolean(item.manual_override_cmd), Number(item.id)]
-      );
+    const enabledOverrides = plot_overrides.filter((item) => Boolean(item.manual_override_cmd));
+    if (enabledOverrides.length > 1) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ ok: false, error: 'Interlock: hanya 1 plot yang boleh aktif' });
     }
 
+    if (enabledOverrides.length === 1) {
+      const activeId = Number(enabledOverrides[0].id);
+      await client.query(
+        `UPDATE plots
+         SET manual_override_cmd = (id = $1), updated_at = NOW()`,
+        [activeId]
+      );
+    } else {
+      for (const item of plot_overrides) {
+        await client.query(
+          `UPDATE plots
+           SET manual_override_cmd = $1, updated_at = NOW()
+           WHERE id = $2`,
+          [Boolean(item.manual_override_cmd), Number(item.id)]
+        );
+      }
+    }
+
+    await client.query('COMMIT');
     res.json({ ok: true, message: 'Konfigurasi diperbarui' });
   } catch (err) {
+    await client.query('ROLLBACK');
     console.error('Error POST /api/config:', err.message);
     res.status(500).json({ ok: false, error: 'Gagal memperbarui konfigurasi' });
+  } finally {
+    client.release();
   }
 });
 
