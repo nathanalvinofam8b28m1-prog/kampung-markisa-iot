@@ -12,7 +12,7 @@
       background-color: #061810;
       background-image:
         linear-gradient(180deg, rgba(5, 22, 14, 0.78) 0%, rgba(7, 29, 19, 0.86) 55%, rgba(4, 16, 10, 0.94) 100%),
-        url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80"),
+        url("/assets/kebun.jpg"),
         linear-gradient(165deg, #071d13 0%, #0b291b 100%);
       background-size: cover, cover, cover;
       background-position: center, center, center;
@@ -26,8 +26,8 @@
       background-image:
         radial-gradient(circle at 12% 10%, rgba(163, 230, 53, 0.24), transparent 42%),
         radial-gradient(circle at 88% 18%, rgba(52, 211, 153, 0.24), transparent 45%),
-        linear-gradient(180deg, rgba(244, 250, 246, 0.92) 0%, rgba(232, 245, 236, 0.96) 100%),
-        url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80");
+        linear-gradient(180deg, rgba(244, 250, 246, 0.93) 0%, rgba(232, 245, 236, 0.97) 100%),
+        url("/assets/jalan.jpg");
       background-size: cover, cover, cover, cover;
       background-position: center, center, center, center;
       background-attachment: scroll;
@@ -53,7 +53,7 @@
     }
 
     body.theme-bright .glass-card {
-      background: rgba(255, 255, 255, 0.89);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(16, 185, 129, 0.24);
       box-shadow: 0 12px 30px -14px rgba(6, 78, 59, 0.18);
     }
@@ -61,7 +61,7 @@
 </head>
 <body class="theme-bright min-h-screen antialiased selection:bg-emerald-500/30">
   <!-- ================= TOPBAR NAVIGASI ================= -->
-  <nav class="sticky top-0 z-40 border-b border-emerald-500/20 bg-emerald-950/80 text-emerald-50 backdrop-blur-md">
+  <nav class="sticky top-0 z-40 border-b border-emerald-500/20 bg-emerald-950/85 text-emerald-50 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
       <button type="button" onclick="showView('landing')" class="flex items-center gap-2.5 text-left cursor-pointer min-w-0">
         <div class="w-8 h-8 rounded-lg bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
@@ -91,7 +91,6 @@
 
   <!-- ================= LANDING PAGE INTERAKTIF KAMPUNG MARKISA ================= -->
   <main id="landingView" class="max-w-6xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 space-y-6">
-    <!-- Hero -->
     <section class="glass-card rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
       <div class="lg:col-span-7 space-y-4">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-semibold">
@@ -149,42 +148,45 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <button type="button" onclick="selectGallery('depan')" id="gal-btn-depan" class="gallery-card group text-left rounded-2xl overflow-hidden border-2 border-emerald-500/45 bg-emerald-500/10 cursor-pointer transition">
+        <button type="button" onclick="selectGallery('depan')" id="gal-btn-depan" class="gallery-card group text-left rounded-2xl overflow-hidden border-2 border-emerald-500/55 bg-emerald-500/15 cursor-pointer transition">
           <img
-            src="../assets/depan.jpeg"
+            src="/assets/depan.jpeg"
             alt="Plang depan Kampung Markisa"
-            onerror="this.onerror=null;this.src='/assets/depan.jpeg';"
+            onerror="handleImgFallback(this, 'depan')"
             class="w-full h-44 object-cover group-hover:scale-[1.03] transition"
           />
           <div class="p-3.5 space-y-1">
             <p class="text-xs font-bold text-emerald-600">01 • Gerbang Kawasan</p>
             <p class="text-sm font-bold">Plang Depan Kampung Markisa</p>
+            <p id="img-status-depan" class="text-[11px] opacity-65">Memuat /assets/depan.jpeg</p>
           </div>
         </button>
 
         <button type="button" onclick="selectGallery('kebun')" id="gal-btn-kebun" class="gallery-card group text-left rounded-2xl overflow-hidden border border-emerald-500/20 bg-emerald-950/5 cursor-pointer transition">
           <img
-            src="../assets/kebun.jpg"
+            src="/assets/kebun.jpg"
             alt="Kebun Kampung Markisa saat pertama dibuat"
-            onerror="this.onerror=null;this.src='/assets/kebun.jpg';"
+            onerror="handleImgFallback(this, 'kebun')"
             class="w-full h-44 object-cover group-hover:scale-[1.03] transition"
           />
           <div class="p-3.5 space-y-1">
             <p class="text-xs font-bold opacity-75">02 • Tahap Awal</p>
             <p class="text-sm font-bold">Kebun Saat Pertama Dibuat</p>
+            <p id="img-status-kebun" class="text-[11px] opacity-65">Memuat /assets/kebun.jpg</p>
           </div>
         </button>
 
         <button type="button" onclick="selectGallery('jalan')" id="gal-btn-jalan" class="gallery-card group text-left rounded-2xl overflow-hidden border border-emerald-500/20 bg-emerald-950/5 cursor-pointer transition">
           <img
-            src="../assets/jalan.jpg"
+            src="/assets/jalan.jpg"
             alt="Kondisi jalan Kampung Markisa yang sudah ditata"
-            onerror="this.onerror=null;this.src='/assets/jalan.jpg';"
+            onerror="handleImgFallback(this, 'jalan')"
             class="w-full h-44 object-cover group-hover:scale-[1.03] transition"
           />
           <div class="p-3.5 space-y-1">
             <p class="text-xs font-bold opacity-75">03 • Penataan Lingkungan</p>
             <p class="text-sm font-bold">Kondisi Jalan yang Ditata</p>
+            <p id="img-status-jalan" class="text-[11px] opacity-65">Memuat /assets/jalan.jpg</p>
           </div>
         </button>
       </div>
@@ -290,7 +292,6 @@
       </div>
     </section>
 
-    <!-- Ringkasan Fitur & Kredit UTPAS -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <div class="glass-card rounded-2xl p-5 space-y-2">
         <h2 class="text-base font-bold">1. Konsolidasi Sensor</h2>
@@ -390,7 +391,7 @@
     </div>
   </div>
 
-  <!-- ================= DASHBOARD UTAMA (FITUR LENGKAP) ================= -->
+  <!-- ================= DASHBOARD UTAMA ================= -->
   <div id="dashboardApp" class="hidden max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
     <div id="staticBanner" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/40 px-4 py-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
       <span><strong>Mode Statis / Preview:</strong> Menampilkan data contoh lokal. Perubahan kontrol tidak menulis ke database Supabase.</span>
@@ -636,6 +637,47 @@
     let realtimeChannel = null;
     let isBusyAction = false;
 
+    const fallbackSvg = (label) =>
+      "data:image/svg+xml;charset=UTF-8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+          <rect width="640" height="360" fill="#0d3b28"/>
+          <text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#a7f3d0" font-family="sans-serif" font-size="22" font-weight="700">Kampung Markisa</text>
+          <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" fill="#6ee7b7" font-family="sans-serif" font-size="14">${label}</text>
+        </svg>`
+      );
+
+    function handleImgFallback(img, key) {
+      const altPaths = {
+        depan: ["../assets/depan.jpeg", "/assets/depan.jpg", "../assets/depan.jpg"],
+        kebun: ["../assets/kebun.jpg", "../assets/kebun.jpeg", "/assets/kebun.jpeg"],
+        jalan: ["../assets/jalan.jpg", "../assets/jalan.jpeg", "/assets/jalan.jpeg"],
+      };
+      const step = Number(img.dataset.fbStep || "0");
+      const list = altPaths[key] || [];
+      if (step < list.length) {
+        img.dataset.fbStep = String(step + 1);
+        img.src = list[step];
+        return;
+      }
+      img.onerror = null;
+      img.src = fallbackSvg(`File ${key} belum terbaca di /assets`);
+      const st = document.getElementById(`img-status-${key}`);
+      if (st) st.textContent = "Fallback aktif (cek nama file di assets/)";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      ["depan", "kebun", "jalan"].forEach((key) => {
+        const img = document.getElementById(`gal-btn-${key}`)?.querySelector("img");
+        const st = document.getElementById(`img-status-${key}`);
+        if (!img || !st) return;
+        if (img.complete && img.naturalWidth > 0) st.textContent = "Terpasang";
+        img.addEventListener("load", () => {
+          if (img.naturalWidth > 0) st.textContent = "Terpasang";
+        });
+      });
+    });
+
     const galleryMeta = {
       depan: {
         title: "Plang Depan Kampung Markisa",
@@ -710,7 +752,7 @@
             <div class="flex items-center justify-between text-xs">
               <span>Status: <strong>${p.valveOpen ? "MENYIRAM" : (locked ? "TERKUNCI" : "SIAGA")}</strong></span>
               <button type="button" ${locked ? "disabled" : ""} onclick="toggleSimValve(${p.id})"
-                class="px-3 py-1 rounded-lg font-semibold ${locked ? "opacity-40 cursor-not-allowed bg-emerald-950/20" : (p.valveOpen ? "bg-sky-600 text-white cursor-pointer" : "bg-emerald-600 text-white cursor-pointer")}">
+                class="px-3 py-1 rounded-lg font-semibold ${locked ? "opacity-40 cursor-not-allowed bg-emerald-950/20" : "bg-emerald-600 text-white cursor-pointer"}">
                 ${p.valveOpen ? "Tutup Kran" : "Buka Kran"}
               </button>
             </div>
