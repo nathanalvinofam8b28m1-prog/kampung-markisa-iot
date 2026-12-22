@@ -492,7 +492,7 @@
       return { ...data, device: dev, plots };
     }
 
-    // Diselaraskan dengan sketsa ESP32:
+    // Pemetaan final (Plot 4 sudah dihapus di DB; sensor eks Plot 4 masuk ke Plot 1):
     // Sensor Tanah: GPIO 35, 39 (SVN), 34 | Relay: IN1(25)=Pompa, IN2(26)=Kran1, IN3(27)=Kran2, IN4(23)=Kran3
     function getDefaultStandby() {
       return {
@@ -516,6 +516,28 @@
       };
     }
 
+    function pickLogMoisture(log, plotIndex) {
+      if (!log) return null;
+      if (plotIndex === 0) {
+        return log.plot_1_moisture ?? log.soil_plot_1 ?? log.plot_4_moisture ?? log.soil_plot_4 ?? null;
+      }
+      if (plotIndex === 1) {
+        return log.plot_2_moisture ?? log.soil_plot_2 ?? null;
+      }
+      return log.plot_3_moisture ?? log.soil_plot_3 ?? null;
+    }
+
+    function buildSeriesWithCarryForward(logs, plotIndex) {
+      let lastValid = null;
+      return logs.map((l) => {
+        const raw = pickLogMoisture(l, plotIndex);
+        if (raw !== null && raw !== undefined && !Number.isNaN(Number(raw))) {
+          lastValid = Number(raw);
+        }
+        return lastValid;
+      });
+    }
+
     async function loadDashboard() {
       try {
         const [
@@ -534,25 +556,24 @@
 
         showDbWarning("");
         const fallback = getDefaultStandby();
-        const latestLog = logs && logs.length > 0 ? logs[0] : null;
+        const orderedLogs = logs ? [...logs].reverse() : [];
+        const latestLog = orderedLogs.length > 0 ? orderedLogs[orderedLogs.length - 1] : null;
 
-        // Sinkronisasi fallback kelembapan dari log terbaru jika kolom current_moisture di soil_plots belum ter-update ESP32
         const mergedPlots = (plots && plots.length > 0 ? plots : fallback.plots).map((p, idx) => {
-          const fallbackLogKey = `plot_${idx + 1}_moisture`;
-          const legacyLogKey = `soil_plot_${idx + 1}`;
-          const logVal = latestLog ? (latestLog[fallbackLogKey] ?? latestLog[legacyLogKey]) : null;
+          const logVal = pickLogMoisture(latestLog, idx);
           return {
             ...p,
             gpio_sensor: fallback.plots[idx]?.gpio_sensor ?? p.gpio_sensor,
             gpio_valve: fallback.plots[idx]?.gpio_valve ?? p.gpio_valve,
-            current_moisture: p.current_moisture !== null && p.current_moisture !== undefined ? p.current_moisture : logVal,
+            current_moisture:
+              p.current_moisture !== null && p.current_moisture !== undefined ? p.current_moisture : logVal,
           };
         });
 
         renderUI({
           device: dev || fallback.device,
           plots: mergedPlots,
-          logs: logs ? [...logs].reverse() : [],
+          logs: orderedLogs,
         });
       } catch (err) {
         showDbWarning(
@@ -990,9 +1011,9 @@
 
       if (chart) {
         chart.data.labels = logs.map((l) => new Date(l.recorded_at).toLocaleTimeString("id-ID"));
-        chart.data.datasets[0].data = logs.map((l) => l.plot_1_moisture ?? l.soil_plot_1);
-        chart.data.datasets[1].data = logs.map((l) => l.plot_2_moisture ?? l.soil_plot_2);
-        chart.data.datasets[2].data = logs.map((l) => l.plot_3_moisture ?? l.soil_plot_3);
+        chart.data.datasets[0].data = buildSeriesWithCarryForward(logs, 0);
+        chart.data.datasets[1].data = buildSeriesWithCarryForward(logs, 1);
+        chart.data.datasets[2].data = buildSeriesWithCarryForward(logs, 2);
         chart.update();
       }
     }
