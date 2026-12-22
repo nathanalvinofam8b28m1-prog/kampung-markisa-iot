@@ -251,7 +251,7 @@
 
         <div class="flex items-center justify-between gap-3 pt-3 border-t border-emerald-400/15">
           <div class="min-w-0">
-            <p class="text-sm font-semibold text-emerald-100">Pompa Utama 12V</p>
+            <p class="text-sm font-semibold text-emerald-100">Pompa Utama 12V <span class="text-xs font-normal text-emerald-200/70">(GPIO 25 • IN1)</span></p>
             <p id="pumpStateText" class="text-xs text-emerald-100/70 mt-0.5 break-words">Status Fisik: MATI • Cmd Manual: OFF</p>
           </div>
           <button id="pumpToggleBtn" onclick="togglePumpManual()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-400/30 text-xs font-semibold text-emerald-100 transition cursor-pointer shrink-0">
@@ -302,7 +302,7 @@
         <div>
           <p class="text-xs text-emerald-100/70">Suhu Ruangan / Udara (DHT22)</p>
           <p id="roomTempVal" class="text-2xl sm:text-3xl font-bold text-lime-300 mt-1">-- °C</p>
-          <p id="roomTempSub" class="text-xs text-emerald-100/60 mt-0.5">Sensor GPIO32 • Menunggu sensor terpasang</p>
+          <p id="roomTempSub" class="text-xs text-emerald-100/60 mt-0.5">Sensor GPIO 32 • Menunggu sensor terpasang</p>
         </div>
         <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/25 text-xs text-emerald-200 font-semibold">
           DHT22
@@ -313,7 +313,7 @@
         <div>
           <p class="text-xs text-emerald-100/70">Kelembapan Ruangan / Udara (DHT22)</p>
           <p id="roomHumidityVal" class="text-2xl sm:text-3xl font-bold text-sky-300 mt-1">-- % RH</p>
-          <p id="roomHumiditySub" class="text-xs text-emerald-100/60 mt-0.5">Sensor GPIO32 • Menunggu sensor terpasang</p>
+          <p id="roomHumiditySub" class="text-xs text-emerald-100/60 mt-0.5">Sensor GPIO 32 • Menunggu sensor terpasang</p>
         </div>
         <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/25 text-xs text-sky-200 font-semibold">
           % RH
@@ -330,9 +330,9 @@
             Interlock: Semua Kran Siaga
           </span>
         </div>
-        <span class="text-xs text-emerald-100/70">Baca sensor tanah: 10 menit (3 detik saat siram)</span>
+        <span class="text-xs text-emerald-100/70">Baca sensor: 5 detik • Kirim web: 15 detik</span>
       </div>
-      <div id="plotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
+      <div id="plotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"></div>
     </section>
 
     <!-- Grafik Telemetri -->
@@ -395,10 +395,9 @@
         data: {
           labels: [],
           datasets: [
-            { label: "Plot 1", data: [], borderColor: "#4ade80", backgroundColor: "rgba(74, 222, 128, 0.14)", tension: 0.35 },
-            { label: "Plot 2", data: [], borderColor: "#38bdf8", backgroundColor: "rgba(56, 189, 248, 0.14)", tension: 0.35 },
-            { label: "Plot 3", data: [], borderColor: "#facc15", backgroundColor: "rgba(250, 204, 21, 0.14)", tension: 0.35 },
-            { label: "Plot 4", data: [], borderColor: "#f472b6", backgroundColor: "rgba(244, 114, 182, 0.14)", tension: 0.35 },
+            { label: "Plot 1 (GPIO 35)", data: [], borderColor: "#4ade80", backgroundColor: "rgba(74, 222, 128, 0.14)", tension: 0.35 },
+            { label: "Plot 2 (GPIO 39)", data: [], borderColor: "#38bdf8", backgroundColor: "rgba(56, 189, 248, 0.14)", tension: 0.35 },
+            { label: "Plot 3 (GPIO 34)", data: [], borderColor: "#facc15", backgroundColor: "rgba(250, 204, 21, 0.14)", tension: 0.35 },
           ],
         },
         options: {
@@ -493,6 +492,8 @@
       return { ...data, device: dev, plots };
     }
 
+    // Diselaraskan dengan sketsa ESP32:
+    // Sensor Tanah: GPIO 35, 39 (SVN), 34 | Relay: IN1(25)=Pompa, IN2(26)=Kran1, IN3(27)=Kran2, IN4(23)=Kran3
     function getDefaultStandby() {
       return {
         device: {
@@ -507,10 +508,9 @@
           updated_by: null,
         },
         plots: [
-          { id: 1, plot_name: "Plot 1 - Markisa Utara", gpio_sensor: 36, gpio_valve: 25, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
-          { id: 2, plot_name: "Plot 2 - Markisa Tengah", gpio_sensor: 39, gpio_valve: 26, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
-          { id: 3, plot_name: "Plot 3 - Markisa Selatan", gpio_sensor: 34, gpio_valve: 27, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
-          { id: 4, plot_name: "Plot 4 - Pembibitan", gpio_sensor: 35, gpio_valve: null, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
+          { id: 1, plot_name: "Plot 1 - Markisa Utara", gpio_sensor: 35, gpio_valve: 26, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
+          { id: 2, plot_name: "Plot 2 - Markisa Tengah", gpio_sensor: 39, gpio_valve: 27, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
+          { id: 3, plot_name: "Plot 3 - Markisa Selatan", gpio_sensor: 34, gpio_valve: 23, current_moisture: null, min_moisture_threshold: 35, max_moisture_threshold: 70, raw_adc: 0, is_valve_open: false, manual_override_cmd: false, updated_by: null },
         ],
         logs: [],
       };
@@ -524,7 +524,7 @@
           { data: logs, error: logsErr },
         ] = await Promise.all([
           sbClient.from("device_status").select("*").eq("id", 1).maybeSingle(),
-          sbClient.from("soil_plots").select("*").order("id", { ascending: true }),
+          sbClient.from("soil_plots").select("*").in("id", [1, 2, 3]).order("id", { ascending: true }),
           sbClient.from("telemetry_logs").select("*").order("recorded_at", { ascending: false }).limit(30),
         ]);
 
@@ -534,9 +534,24 @@
 
         showDbWarning("");
         const fallback = getDefaultStandby();
+        const latestLog = logs && logs.length > 0 ? logs[0] : null;
+
+        // Sinkronisasi fallback kelembapan dari log terbaru jika kolom current_moisture di soil_plots belum ter-update ESP32
+        const mergedPlots = (plots && plots.length > 0 ? plots : fallback.plots).map((p, idx) => {
+          const fallbackLogKey = `plot_${idx + 1}_moisture`;
+          const legacyLogKey = `soil_plot_${idx + 1}`;
+          const logVal = latestLog ? (latestLog[fallbackLogKey] ?? latestLog[legacyLogKey]) : null;
+          return {
+            ...p,
+            gpio_sensor: fallback.plots[idx]?.gpio_sensor ?? p.gpio_sensor,
+            gpio_valve: fallback.plots[idx]?.gpio_valve ?? p.gpio_valve,
+            current_moisture: p.current_moisture !== null && p.current_moisture !== undefined ? p.current_moisture : logVal,
+          };
+        });
+
         renderUI({
           device: dev || fallback.device,
-          plots: plots && plots.length > 0 ? plots : fallback.plots,
+          plots: mergedPlots,
           logs: logs ? [...logs].reverse() : [],
         });
       } catch (err) {
@@ -593,7 +608,7 @@
               is_valve_open: false,
               updated_by: activeUserEmail,
             })
-            .gte("id", 1);
+            .in("id", [1, 2, 3]);
           if (plotErr) throw plotErr;
 
           showFeedback("Mode diubah ke AUTO (semua kran manual dimatikan & tersinkron).");
@@ -754,10 +769,9 @@
       isBusyAction = true;
 
       try {
-        // Ambil kondisi terbaru langsung dari Supabase agar tidak bentrok antar user
         const [{ data: freshDev, error: devErr }, { data: freshPlots, error: plotErr }] = await Promise.all([
           sbClient.from("device_status").select("*").eq("id", 1).single(),
-          sbClient.from("soil_plots").select("*").order("id", { ascending: true }),
+          sbClient.from("soil_plots").select("*").in("id", [1, 2, 3]).order("id", { ascending: true }),
         ]);
         if (devErr) throw devErr;
         if (plotErr) throw plotErr;
@@ -788,7 +802,6 @@
             return;
           }
 
-          // Kunci semua plot lain agar pasti tertutup, dan buka hanya plot yang dipilih
           const { error: closeOthersErr } = await sbClient
             .from("soil_plots")
             .update({ manual_override_cmd: false, is_valve_open: false })
@@ -806,7 +819,6 @@
           .eq("id", plotId);
         if (updatePlotErr) throw updatePlotErr;
 
-        // Sinkronkan pompa utama mengikuti status kran manual
         const { error: updateDevErr } = await sbClient
           .from("device_status")
           .update({
@@ -839,8 +851,8 @@
 
       const lastDate = dev.last_seen ? new Date(dev.last_seen) : null;
       const diffSec = lastDate ? Math.max(0, Math.floor((Date.now() - lastDate.getTime()) / 1000)) : null;
-      // DHT22 mengirim setiap 15 detik -> toleransi online 30 detik
-      const isOnline = diffSec !== null && diffSec <= 30;
+      // ESP32 kirim setiap 15 detik -> toleransi online 40 detik
+      const isOnline = diffSec !== null && diffSec <= 40;
 
       const tempC = dev.room_temp_c;
       const humRh = dev.room_humidity_rh;
@@ -850,15 +862,15 @@
       document.getElementById("roomTempVal").textContent = hasDhtData ? `${Number(tempC).toFixed(1)} °C` : "-- °C";
       document.getElementById("roomHumidityVal").textContent = hasHumData ? `${Number(humRh).toFixed(1)} % RH` : "-- % RH";
       document.getElementById("roomTempSub").textContent = !hasDhtData
-        ? "Sensor GPIO32 • Menunggu sensor terpasang"
+        ? "Sensor GPIO 32 • Menunggu sensor terpasang"
         : isOnline
-          ? "Sensor GPIO32 • Terhubung (Update 15 detik)"
-          : "Sensor GPIO32 • Terputus (Offline)";
+          ? "Sensor GPIO 32 • Terhubung (Update 15 detik)"
+          : "Sensor GPIO 32 • Terputus (Offline)";
       document.getElementById("roomHumiditySub").textContent = !hasHumData
-        ? "Sensor GPIO32 • Menunggu sensor terpasang"
+        ? "Sensor GPIO 32 • Menunggu sensor terpasang"
         : isOnline
-          ? "Sensor GPIO32 • Terhubung (Update 15 detik)"
-          : "Sensor GPIO32 • Terputus (Offline)";
+          ? "Sensor GPIO 32 • Terhubung (Update 15 detik)"
+          : "Sensor GPIO 32 • Terputus (Offline)";
 
       const badge = document.getElementById("deviceStatusBadge");
       const seenEl = document.getElementById("lastSeenText");
@@ -922,19 +934,20 @@
 
       const grid = document.getElementById("plotsGrid");
       grid.innerHTML = plots
-        .map((p) => {
+        .map((p, idx) => {
           const hasValve = p.gpio_valve !== null && p.gpio_valve !== undefined;
           const hasMoisture = p.current_moisture !== null && p.current_moisture !== undefined;
           const pct = hasMoisture ? Math.min(100, Math.max(0, Number(p.current_moisture) || 0)) : 0;
           const isLockedByOther = Boolean(activePlot && activePlot.id !== p.id);
           const isBtnDisabled = mode !== "MANUAL" || isLockedByOther;
+          const relayLabel = idx === 0 ? "IN2" : idx === 1 ? "IN3" : "IN4";
 
           return `
             <div class="glass-card rounded-2xl p-4 space-y-3 hover:border-emerald-400/35 transition ${p.is_valve_open ? "ring-2 ring-sky-400/70 bg-sky-950/30" : ""}">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <h3 class="font-semibold text-sm text-emerald-50 truncate">${p.plot_name}</h3>
-                  <p class="text-xs text-emerald-100/65 mt-0.5">Sensor GPIO ${p.gpio_sensor}${hasValve ? ` • Kran GPIO ${p.gpio_valve}` : " • Tanpa Kran"}</p>
+                  <p class="text-xs text-emerald-100/65 mt-0.5">Sensor GPIO ${p.gpio_sensor}${hasValve ? ` • Kran GPIO ${p.gpio_valve} (${relayLabel})` : " • Tanpa Kran"}</p>
                 </div>
                 <span class="text-xl font-bold text-lime-300 shrink-0">${hasMoisture ? `${pct}%` : "--%"}</span>
               </div>
@@ -977,10 +990,9 @@
 
       if (chart) {
         chart.data.labels = logs.map((l) => new Date(l.recorded_at).toLocaleTimeString("id-ID"));
-        chart.data.datasets[0].data = logs.map((l) => l.soil_plot_1);
-        chart.data.datasets[1].data = logs.map((l) => l.soil_plot_2);
-        chart.data.datasets[2].data = logs.map((l) => l.soil_plot_3);
-        chart.data.datasets[3].data = logs.map((l) => l.soil_plot_4);
+        chart.data.datasets[0].data = logs.map((l) => l.plot_1_moisture ?? l.soil_plot_1);
+        chart.data.datasets[1].data = logs.map((l) => l.plot_2_moisture ?? l.soil_plot_2);
+        chart.data.datasets[2].data = logs.map((l) => l.plot_3_moisture ?? l.soil_plot_3);
         chart.update();
       }
     }
